@@ -7,7 +7,7 @@
   margin: 0 auto;
   padding: clamp(1.25rem, 4vw, 2rem);
   color: #fff;
-  background: linear-gradient(145deg, #126b78, #174e72);
+  background: var(--bs-primary);
   border-radius: 1rem;
   box-shadow: 0 1rem 2.5rem rgba(19, 52, 72, 0.2);
 }
