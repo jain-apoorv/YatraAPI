@@ -185,6 +185,7 @@ const ToursAlbum = () => {
             />
           )}
           <aside
+            id="tour-filter-panel"
             ref={filterDialogRef}
             className={`${styles.sidebar} ${filtersOpen ? styles.sidebarOpen : ""}`}
             aria-label="Filter tours"
@@ -195,14 +196,7 @@ const ToursAlbum = () => {
             tabIndex={filtersOpen && isMobile ? -1 : undefined}
           >
             <div className={styles.sidebarHeading}>
-              <div>
-                <span className={styles.eyebrow}>Find your next trip</span>
-                <h2 id="tour-filter-heading">Filters</h2>
-              </div>
               <div className={styles.sidebarActions}>
-                <span className={styles.resultCount}>
-                  {filteredTours.length} tours
-                </span>
                 <button
                   ref={closeButtonRef}
                   type="button"
@@ -215,38 +209,27 @@ const ToursAlbum = () => {
               </div>
             </div>
             <div className={styles.filterControls}>
-              <input
-                type="search"
-                className="form-control mb-2"
-                placeholder="Search by name"
-                name="name"
-                value={filters.name}
-                onChange={handleFilterChange}
-              />
-              <label className="form-label" htmlFor="difficulty">
-                Difficulty
-              </label>
-              <select
-                id="difficulty"
-                className="form-select mb-2"
-                name="difficulty"
-                value={filters.difficulty}
-                onChange={handleFilterChange}
-              >
-                <option value="">All difficulties</option>
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-              <label className="form-label" htmlFor="priceMin">
-                Price range
-              </label>
-              <div className="d-flex mb-2">
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="tourSearch">Search</label>
+                <input type="search" className="form-control" placeholder="Search by name" id="tourSearch" name="name" value={filters.name} onChange={handleFilterChange} />
+              </div>
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="difficulty">Difficulty</label>
+                <select id="difficulty" className="form-select" name="difficulty" value={filters.difficulty} onChange={handleFilterChange}>
+                  <option value="">All difficulties</option>
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="priceMin">Price range</label>
+                <div className={styles.rangeInputs}>
                 <input
                   id="priceMin"
                   type="number"
                   min="0"
-                  className="form-control me-2"
+                  className="form-control"
                   placeholder="Min"
                   aria-label="Minimum price"
                   name="priceMin"
@@ -262,16 +245,16 @@ const ToursAlbum = () => {
                   value={filters.priceMax === Infinity ? "" : filters.priceMax}
                   onChange={handleFilterChange}
                 />
+                </div>
               </div>
-              <label className="form-label" htmlFor="daysMin">
-                Duration (days)
-              </label>
-              <div className="d-flex mb-2">
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="daysMin">Duration (days)</label>
+                <div className={styles.rangeInputs}>
                 <input
                   id="daysMin"
                   type="number"
                   min="0"
-                  className="form-control me-2"
+                  className="form-control"
                   placeholder="Min"
                   aria-label="Minimum duration in days"
                   name="daysMin"
@@ -287,38 +270,41 @@ const ToursAlbum = () => {
                   value={filters.daysMax === Infinity ? "" : filters.daysMax}
                   onChange={handleFilterChange}
                 />
+                </div>
               </div>
-              <label className="form-label" htmlFor="startDate">
-                Start date after
-              </label>
-              <input
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="startDate">Start date after</label>
+                <input
                 id="startDate"
                 type="date"
-                className="form-control mb-2"
+                className="form-control"
                 name="startDate"
                 value={filters.startDate}
                 onChange={handleFilterChange}
-              />
-              <label className="form-label" htmlFor="maxGroupSize">
-                Maximum group size
-              </label>
-              <input
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <label className="form-label" htmlFor="maxGroupSize">Maximum group size</label>
+                <input
                 id="maxGroupSize"
                 type="number"
                 className="form-control"
                 name="maxGroupSize"
                 value={filters.maxGroupSize}
                 onChange={handleFilterChange}
-              />
+                />
+              </div>
+              {activeFilters.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.resetButton}
+                  onClick={handleResetFilters}
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
             <div className={styles.sheetFooter}>
-              <button
-                type="button"
-                className="btn btn-link"
-                onClick={handleResetFilters}
-              >
-                Reset filters
-              </button>
               <button
                 type="button"
                 className={`btn btn-primary ${styles.showResultsButton}`}
@@ -379,17 +365,35 @@ const ToursAlbum = () => {
                 </button>
               </div>
             )}
-              <div className="row">
+              <div className="row" aria-live="polite">
                 {loading ? (
-                  <div className="col-12 text-center">Loading tours...</div>
+                  <div className={`col-12 ${styles.statusCard}`} role="status">
+                    <span className={styles.loadingMark} aria-hidden="true" />
+                    <div>
+                      <strong>Finding your next trip</strong>
+                      <p>Loading tours and availability…</p>
+                    </div>
+                  </div>
                 ) : error ? (
-                  <div className="col-12 text-center text-danger">{error}</div>
+                  <div className={`col-12 ${styles.statusCard} ${styles.errorCard}`} role="alert">
+                    <strong>We couldn’t load the tours</strong>
+                    <p>{error}</p>
+                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => dispatch(fetchTours())}>
+                      Try again
+                    </button>
+                  </div>
                 ) : filteredTours.length > 0 ? (
                   filteredTours.map((tour) => (
                     <TourCard key={tour._id} tour={tour} />
                   ))
                 ) : (
-                  <div className="col-12 text-center">No tours available.</div>
+                  <div className={`col-12 ${styles.statusCard}`}>
+                    <strong>No tours match these filters</strong>
+                    <p>Try changing your search or clear the filters to see all available trips.</p>
+                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleResetFilters}>
+                      Clear filters
+                    </button>
+                  </div>
                 )}
               </div>
           </section>
