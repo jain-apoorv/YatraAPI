@@ -1,53 +1,54 @@
 import { Link } from "react-router-dom";
+import { FaStar } from "react-icons/fa";
+import styles from "./TourCard.module.css";
+
 const TourCard = ({ tour }) => {
+  const rating = Number(tour.ratingsAverage);
+  const location = tour.startLocation?.description || tour.startLocation?.address;
+
   return (
-    <div className="col-md-4 col-sm-6 col-12 mb-4">
-      <div className="card shadow-sm border-0 rounded">
-        {/* Tour Image */}
-
-        <img
-          src={`https://toursapi-apoorv.onrender.com/img/tours/${tour.imageCover}`}
-          className="card-img-top rounded-top"
-          alt={tour.name}
-          style={{ height: "200px", objectFit: "cover" }}
-        />
-
-        <div className="card-body text-center bg-white">
-          {/* Tour Name */}
-          <h5 className="card-title text-primary fw-bold">{tour.name}</h5>
-
-          {/* Tour Summary */}
-          <p className="card-text text-muted" style={{ fontSize: "0.9rem" }}>
-            {tour.summary}
-          </p>
-
-          {/* Tour Details */}
-          <ul className="list-group list-group-flush text-start">
-            <li className="list-group-item text-muted">
-              <i className="fas fa-clock text-warning"></i> {tour.duration} days
-            </li>
-            <li className="list-group-item text-muted">
-              <i className="fas fa-users text-success"></i> Max{" "}
-              {tour.maxGroupSize} people
-            </li>
-            <li className="list-group-item text-muted">
-              <i className="fas fa-star text-warning"></i> {tour.ratingsAverage}{" "}
-              ({tour.ratingsQuantity} reviews)
-            </li>
-          </ul>
-
-          {/* Tour Price & Button */}
-          <div className="d-flex justify-content-between align-items-center mt-3">
-            <span className="text-dark fw-bold">${tour.price}</span>
-            <Link
-              to={`/tours/${tour._id}`}
-              className="btn btn-primary btn-sm px-3"
-            >
-              Explore
+    <div className="col-xxl-3 col-lg-4 col-sm-6 col-12 mb-4">
+      <article className={styles.card}>
+        <Link
+          to={`/tours/${tour._id}`}
+          className={styles.imageLink}
+          aria-label={`View ${tour.name}`}
+        >
+          <img
+            src={`https://toursapi-apoorv.onrender.com/img/tours/${tour.imageCover}`}
+            className={styles.image}
+            alt={tour.name}
+            loading="lazy"
+          />
+          <span className={styles.duration}>{tour.duration} days</span>
+        </Link>
+        <div className={styles.content}>
+          {location && <p className={styles.location}>{location}</p>}
+          <h2 className={styles.title}>{tour.name}</h2>
+          <p className={styles.summary}>{tour.summary}</p>
+          <div className={styles.meta}>
+            <span>
+              <span className={styles.metaLabel}>Group size</span>
+              <strong>Up to {tour.maxGroupSize}</strong>
+            </span>
+            {Number.isFinite(rating) && (
+              <span>
+                <span className={styles.metaLabel}>Rating</span>
+                <strong><FaStar className={styles.ratingStar} aria-hidden="true" /> {rating.toFixed(1)}</strong>
+                <span className={styles.reviewCount}>{tour.ratingsQuantity || 0} reviews</span>
+              </span>
+            )}
+          </div>
+          <div className={styles.footer}>
+            <p className={styles.price}>
+              <span>From</span> ${Number(tour.price).toLocaleString()}
+            </p>
+            <Link to={`/tours/${tour._id}`} className={styles.explore}>
+              View tour <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   );
 };
