@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { loginUser } from "../store/slices/authSlice";
+import { clearAuthError, loginUser } from "../store/slices/authSlice";
+import styles from "./AuthForms.module.css";
 
 const LoginForm = () => {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ const LoginForm = () => {
       ...formData,
       [name]: value,
     });
+    dispatch(clearAuthError());
   };
 
   const handleSubmit = (e) => {
@@ -35,17 +37,18 @@ const LoginForm = () => {
 
   return (
     // <div className="container-fluid d-flex justify-content-center align-items-center vh-100">
-    <div className="container py-5">
-      <div className="col-md-6 col-lg-4 mx-auto">
+    <div className={`container ${styles.page}`}>
+      <div className="mx-auto">
         <form onSubmit={handleSubmit}>
-          <div
-            className="bg-primary p-4 rounded shadow"
-            style={{ maxWidth: "400px", margin: "auto" }}
-          >
+          <div className={styles.card}>
             <h3 className="text-center text-white">Please Login to access</h3>
 
             {/* Error Message */}
-            {error && <p className="text-center text-danger">{error}</p>}
+            {error && (
+              <div className={`alert alert-danger ${styles.error}`} role="alert">
+                {error}
+              </div>
+            )}
 
             {/* Email Input */}
             <label htmlFor="email" className="form-label text-white mt-3">

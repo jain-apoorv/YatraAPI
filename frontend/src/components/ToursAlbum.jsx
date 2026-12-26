@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import TourCard from "./TourCard";
 import styles from "./TourAlbum.module.css";
@@ -17,10 +17,66 @@ const ToursAlbum = () => {
     startDate: "",
     maxGroupSize: 0,
   });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    window.matchMedia("(max-width: 767.98px)").matches
+  );
+  const filterTriggerRef = useRef(null);
+  const filterDialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchTours());
   }, [dispatch]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767.98px)");
+    const updateViewport = (event) => {
+      setIsMobile(event.matches);
+      if (!event.matches) setFiltersOpen(false);
+    };
+
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!filtersOpen || !isMobile) return undefined;
+
+    const trigger = filterTriggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setFiltersOpen(false);
+      }
+      if (event.key === "Tab") {
+        const focusable = filterDialogRef.current?.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      trigger?.focus();
+    };
+  }, [filtersOpen, isMobile]);
 
   const filteredTours = tours.filter((tour) => {
     return (
@@ -67,115 +123,262 @@ const ToursAlbum = () => {
     });
   };
 
+  const clearFilter = (key) => {
+    setFilters((previous) => {
+      if (key === "priceRange") {
+        return { ...previous, priceMin: 0, priceMax: Infinity };
+      }
+      if (key === "durationRange") {
+        return { ...previous, daysMin: 0, daysMax: Infinity };
+      }
+      return {
+        ...previous,
+        [key]: key === "maxGroupSize" ? 0 : "",
+      };
+    });
+  };
+
+  const activeFilters = [];
+  if (filters.name) {
+    activeFilters.push({ key: "name", label: `Search: ${filters.name}` });
+  }
+  if (filters.difficulty) {
+    activeFilters.push({
+      key: "difficulty",
+      label: `Difficulty: ${filters.difficulty}`,
+    });
+  }
+  if (filters.priceMin > 0 || Number.isFinite(filters.priceMax)) {
+    const priceLabel = Number.isFinite(filters.priceMax)
+      ? `$${filters.priceMin}–$${filters.priceMax}`
+      : `From $${filters.priceMin}`;
+    activeFilters.push({ key: "priceRange", label: `Price: ${priceLabel}` });
+  }
+  if (filters.daysMin > 0 || Number.isFinite(filters.daysMax)) {
+    const durationLabel = Number.isFinite(filters.daysMax)
+      ? `${filters.daysMin}–${filters.daysMax} days`
+      : `From ${filters.daysMin} days`;
+    activeFilters.push({
+      key: "durationRange",
+      label: `Duration: ${durationLabel}`,
+    });
+  }
+  if (filters.startDate) {
+    activeFilters.push({ key: "startDate", label: `After: ${filters.startDate}` });
+  }
+  if (filters.maxGroupSize > 0) {
+    activeFilters.push({
+      key: "maxGroupSize",
+      label: `Group size: up to ${filters.maxGroupSize}`,
+    });
+  }
+
   return (
-    <div
-      className="album bg-light"
-      style={{ height: "calc(100vh - 60px)", overflow: "hidden" }}
-    >
-      <div className="container" style={{ height: "100%" }}>
-        <div className="row" style={{ height: "100%" }}>
-          <div
-            className={`col-md-3 bg-white p-3 rounded shadow-sm ${styles.sidebar}`}
-          >
-            <h5>Filters</h5>
-            <input
-              type="text"
-              className="form-control mb-2"
-              placeholder="Search by name"
-              name="name"
-              value={filters.name}
-              onChange={handleFilterChange}
-            />
-            <select
-              className="form-select mb-2"
-              name="difficulty"
-              value={filters.difficulty}
-              onChange={handleFilterChange}
-            >
-              <option value="">All Difficulties</option>
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-            <label className="form-label">Price Range</label>
-            <div className="d-flex mb-2">
-              <input
-                type="number"
-                className="form-control me-2"
-                placeholder="Min"
-                name="priceMin"
-                value={filters.priceMin}
-                onChange={handleFilterChange}
-              />
-              <input
-                type="number"
-                className="form-control"
-                placeholder="Max"
-                name="priceMax"
-                value={filters.priceMax === Infinity ? "" : filters.priceMax}
-                onChange={handleFilterChange}
-              />
-            </div>
-            <label className="form-label">Duration(days)</label>
-            <div className="d-flex mb-2">
-              <input
-                type="number"
-                className="form-control me-2"
-                placeholder="Min"
-                name="daysMin"
-                value={filters.daysMin}
-                onChange={handleFilterChange}
-              />
-              <input
-                type="number"
-                className="form-control"
-                placeholder="Max"
-                name="daysMax"
-                value={filters.daysMax === Infinity ? "" : filters.daysMax}
-                onChange={handleFilterChange}
-              />
-            </div>
-            <label className="form-label">Start Date</label>
-            <input
-              type="date"
-              className="form-control mb-2"
-              name="startDate"
-              value={filters.startDate}
-              onChange={handleFilterChange}
-            />
-            <label className="form-label">Max Group Size</label>
-            <input
-              type="number"
-              className="form-control mb-3"
-              name="maxGroupSize"
-              value={filters.maxGroupSize}
-              onChange={handleFilterChange}
-            />
-            {/* ... */}
+    <main className={styles.tourPage}>
+      <div className={styles.layout}>
+          {filtersOpen && isMobile && (
             <button
-              className="btn btn-secondary w-100"
-              onClick={handleResetFilters}
-            >
-              Reset Filters
-            </button>
-          </div>
-          <div
-            className="col-md-9"
-            style={{ height: "100%", position: "relative" }}
+              type="button"
+              className={styles.backdrop}
+              aria-label="Close tour filters"
+              onClick={() => setFiltersOpen(false)}
+            />
+          )}
+          <aside
+            ref={filterDialogRef}
+            className={`${styles.sidebar} ${filtersOpen ? styles.sidebarOpen : ""}`}
+            aria-label="Filter tours"
+            aria-labelledby="tour-filter-heading"
+            aria-modal={filtersOpen && isMobile ? "true" : undefined}
+            role={filtersOpen && isMobile ? "dialog" : "region"}
+            aria-hidden={isMobile && !filtersOpen}
+            tabIndex={filtersOpen && isMobile ? -1 : undefined}
           >
-            <h2
-              className="mb-4"
-              style={{
-                position: "sticky",
-                top: 0,
-                backgroundColor: "#f9f9f9",
-                zIndex: 10,
-                paddingTop: "0.5rem",
-              }}
+            <div className={styles.sidebarHeading}>
+              <div>
+                <span className={styles.eyebrow}>Find your next trip</span>
+                <h2 id="tour-filter-heading">Filters</h2>
+              </div>
+              <div className={styles.sidebarActions}>
+                <span className={styles.resultCount}>
+                  {filteredTours.length} tours
+                </span>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  className={styles.closeButton}
+                  aria-label="Close filters"
+                  onClick={() => setFiltersOpen(false)}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            </div>
+            <div className={styles.filterControls}>
+              <input
+                type="search"
+                className="form-control mb-2"
+                placeholder="Search by name"
+                name="name"
+                value={filters.name}
+                onChange={handleFilterChange}
+              />
+              <label className="form-label" htmlFor="difficulty">
+                Difficulty
+              </label>
+              <select
+                id="difficulty"
+                className="form-select mb-2"
+                name="difficulty"
+                value={filters.difficulty}
+                onChange={handleFilterChange}
+              >
+                <option value="">All difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <label className="form-label" htmlFor="priceMin">
+                Price range
+              </label>
+              <div className="d-flex mb-2">
+                <input
+                  id="priceMin"
+                  type="number"
+                  min="0"
+                  className="form-control me-2"
+                  placeholder="Min"
+                  aria-label="Minimum price"
+                  name="priceMin"
+                  value={filters.priceMin}
+                  onChange={handleFilterChange}
+                />
+                <input
+                  type="number"
+                  className="form-control"
+                  placeholder="Max"
+                  aria-label="Maximum price"
+                  name="priceMax"
+                  value={filters.priceMax === Infinity ? "" : filters.priceMax}
+                  onChange={handleFilterChange}
+                />
+              </div>
+              <label className="form-label" htmlFor="daysMin">
+                Duration (days)
+              </label>
+              <div className="d-flex mb-2">
+                <input
+                  id="daysMin"
+                  type="number"
+                  min="0"
+                  className="form-control me-2"
+                  placeholder="Min"
+                  aria-label="Minimum duration in days"
+                  name="daysMin"
+                  value={filters.daysMin}
+                  onChange={handleFilterChange}
+                />
+                <input
+                  type="number"
+                  className="form-control"
+                  placeholder="Max"
+                  aria-label="Maximum duration in days"
+                  name="daysMax"
+                  value={filters.daysMax === Infinity ? "" : filters.daysMax}
+                  onChange={handleFilterChange}
+                />
+              </div>
+              <label className="form-label" htmlFor="startDate">
+                Start date after
+              </label>
+              <input
+                id="startDate"
+                type="date"
+                className="form-control mb-2"
+                name="startDate"
+                value={filters.startDate}
+                onChange={handleFilterChange}
+              />
+              <label className="form-label" htmlFor="maxGroupSize">
+                Maximum group size
+              </label>
+              <input
+                id="maxGroupSize"
+                type="number"
+                className="form-control"
+                name="maxGroupSize"
+                value={filters.maxGroupSize}
+                onChange={handleFilterChange}
+              />
+            </div>
+            <div className={styles.sheetFooter}>
+              <button
+                type="button"
+                className="btn btn-link"
+                onClick={handleResetFilters}
+              >
+                Reset filters
+              </button>
+              <button
+                type="button"
+                className={`btn btn-primary ${styles.showResultsButton}`}
+                onClick={() => setFiltersOpen(false)}
+              >
+                Show {filteredTours.length} tours
+              </button>
+            </div>
+          </aside>
+          <section className={styles.results}>
+            <button
+              ref={filterTriggerRef}
+              type="button"
+              className={styles.mobileFilterButton}
+              aria-haspopup="dialog"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(true)}
             >
-              Explore Our Tours
-            </h2>
-            <div style={{ height: "calc(100% - 3rem)", overflowY: "auto" }}>
+              <span className={styles.filterButtonLabel}>
+                <span aria-hidden="true">☷</span> Filters
+              </span>
+              {activeFilters.length > 0 && (
+                <span className={styles.activeCount}>
+                  {activeFilters.length}
+                </span>
+              )}
+            </button>
+            <div className={styles.resultsHeading}>
+              <div>
+                <span className={styles.eyebrow}>
+                  Thoughtfully planned escapes
+                </span>
+                <h1>Explore our tours</h1>
+              </div>
+              <span className={styles.resultsSummary}>
+                {filteredTours.length} trips to explore
+              </span>
+            </div>
+            {activeFilters.length > 0 && (
+              <div className={styles.activeFilters} aria-label="Active filters">
+                {activeFilters.map((filter) => (
+                  <button
+                    type="button"
+                    className={styles.filterChip}
+                    key={filter.key}
+                    onClick={() => clearFilter(filter.key)}
+                    aria-label={`Remove ${filter.label} filter`}
+                  >
+                    {filter.label} <span aria-hidden="true">×</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={styles.clearAllButton}
+                  onClick={handleResetFilters}
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
               <div className="row">
                 {loading ? (
                   <div className="col-12 text-center">Loading tours...</div>
@@ -189,11 +392,9 @@ const ToursAlbum = () => {
                   <div className="col-12 text-center">No tours available.</div>
                 )}
               </div>
-            </div>
-          </div>
+          </section>
         </div>
-      </div>
-    </div>
+    </main>
   );
 };
 

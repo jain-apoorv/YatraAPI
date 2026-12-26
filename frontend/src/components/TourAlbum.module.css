@@ -1,26 +1,312 @@
-.tour-layout {
+.tourPage {
+  min-height: calc(100vh - 5rem);
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background: #f4f7fa;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(245px, 285px) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  max-width: 1500px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.35rem;
+  background: #fff;
+  border: 1px solid #e4eaf0;
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(25, 50, 70, 0.07);
+}
+
+.sidebarHeading,
+.resultsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sidebarActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.closeButton {
+  display: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: #355266;
+  background: #eef3f6;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.sidebarHeading h2,
+.resultsHeading h1 {
+  margin: 0;
+  color: #173a55;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #608092;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resultCount {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.55rem;
+  color: #176b75;
+  background: #e5f4f2;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sidebar :global(.form-label) {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+  color: #355266;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sidebar :global(.form-control),
+.sidebar :global(.form-select) {
+  min-width: 0;
+  border-color: #d8e1e8;
+  border-radius: 0.55rem;
+}
+
+.filterControls {
+  min-height: 0;
+}
+
+.sheetFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.showResultsButton,
+.mobileFilterButton,
+.backdrop {
+  display: none;
+}
+
+.results {
+  min-width: 0;
+}
+
+.resultsHeading {
+  min-height: 4.25rem;
+  margin-bottom: 1rem;
+}
+
+.resultsHeading h1 {
+  margin: 0;
+  color: #173a55;
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 750;
+}
+
+.resultsSummary {
+  color: #637988;
+  font-size: 0.9rem;
+}
+
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.15rem 0 1.25rem;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.4rem 0.7rem;
+  color: #175965;
+  background: #e5f4f2;
+  border: 1px solid #c7e5e1;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.filterChip span {
+  font-size: 1.1rem;
+  line-height: 0.8;
+}
+
+.clearAllButton {
+  padding: 0.35rem 0.5rem;
+  color: #526b7c;
+  background: transparent;
+  border: 0;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15rem;
+}
+
+@media (max-width: 767.98px) {
+  .tourPage {
+    min-height: 0;
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mobileFilterButton {
     display: flex;
-    padding: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 3rem;
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.9rem;
+    color: #173a55;
+    background: #fff;
+    border: 1px solid #dce6ec;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.35rem 1rem rgba(25, 50, 70, 0.06);
+    font-weight: 650;
   }
-  
+
+  .filterButtonLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .filterButtonLabel > span {
+    color: #14747a;
+    font-size: 1.25rem;
+  }
+
+  .activeCount {
+    display: grid;
+    width: 1.6rem;
+    height: 1.6rem;
+    place-items: center;
+    color: #fff;
+    background: #14747a;
+    border-radius: 50%;
+    font-size: 0.8rem;
+  }
+
   .sidebar {
-    width: 250px;
-    position: sticky;
-    top: 1rem;
-    height: fit-content;
-    background: #f9f9f9;
-    padding: 1rem;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    z-index: 1051;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: min(86dvh, 720px);
+    overflow: hidden;
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-radius: 1.15rem 1.15rem 0 0;
+    box-shadow: 0 -0.75rem 2rem rgba(20, 42, 58, 0.18);
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(105%);
+    transition:
+      transform 220ms ease,
+      visibility 220ms ease;
   }
-  
-  .tour-cards-container {
-    flex: 1;
-    margin-left: 2rem;
+
+  .sidebarOpen {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
   }
-  
-  .container {
-    margin: 0 !important; /* override Bootstrap container margin */
-    max-width: 100% !important;
+
+  .sidebarHeading {
+    flex: 0 0 auto;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #e6edf1;
   }
-  
+
+  .closeButton {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .filterControls {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.75rem 0.1rem;
+    overscroll-behavior: contain;
+  }
+
+  .sheetFooter {
+    flex: 0 0 auto;
+    margin: 0 -1rem calc(-1rem - env(safe-area-inset-bottom));
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e6edf1;
+  }
+
+  .showResultsButton {
+    display: inline-block;
+    min-width: 9.5rem;
+  }
+
+  .backdrop {
+    position: fixed;
+    z-index: 1050;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: rgba(16, 35, 49, 0.48);
+    border: 0;
+  }
+
+  .resultsHeading {
+    align-items: flex-end;
+  }
+
+  .resultsSummary {
+    max-width: 8rem;
+    text-align: right;
+  }
+
+  .activeFilters {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .resultsSummary {
+    display: none;
+  }
+}
