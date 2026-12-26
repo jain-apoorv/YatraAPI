@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-const apiURL = import.meta.env.VITE_BACKEND_URL;
-
 const TourCard = ({ tour }) => {
   return (
     <div className="col-md-4 col-sm-6 col-12 mb-4">

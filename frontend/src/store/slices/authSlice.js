@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { resetBookingState } from "./bookingSlice";
 import { resetTourState } from "./tourSlice";
+import { friendlyAuthError, requestJson } from "../apiRequest";
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 const saveToLocalStorage = (user, token) => {
   localStorage.setItem("user", JSON.stringify(user));
@@ -16,13 +17,11 @@ export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (formData, { rejectWithValue }) => {
     try {
-      const res = await fetch(apiURL + "/users/login", {
+      const data = await requestJson(apiURL + "/users/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
-      const data = await res.json();
 
       if (data.status !== "success") {
         return rejectWithValue(data.message || "Login failed");
@@ -31,7 +30,7 @@ export const loginUser = createAsyncThunk(
       saveToLocalStorage(data.user, data.token);
       return { user: data.user, token: data.token };
     } catch (err) {
-      return rejectWithValue("Network error");
+      return rejectWithValue(friendlyAuthError(err, "Login failed. Please try again."));
     }
   }
 );
@@ -40,7 +39,7 @@ export const signupUser = createAsyncThunk(
   "auth/signupUser",
   async (formData, { rejectWithValue }) => {
     try {
-      const res = await fetch(apiURL + "/users/signup", {
+      const data = await requestJson(apiURL + "/users/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -51,15 +50,13 @@ export const signupUser = createAsyncThunk(
         }),
       });
 
-      const data = await res.json();
-
       if (data.status !== "success") {
         return rejectWithValue(data.message || "Signup failed");
       }
 
       return "Signup successful";
     } catch (err) {
-      return rejectWithValue("Network error");
+      return rejectWithValue(friendlyAuthError(err, "Signup failed. Please try again."));
     }
   }
 );
@@ -83,6 +80,9 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    clearAuthError: (state) => {
+      state.error = null;
+    },
     logoutUser: (state) => {
       state.user = null;
       state.token = null;
@@ -121,5 +121,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logoutUser } = authSlice.actions;
+export const { logoutUser, clearAuthError } = authSlice.actions;
 export default authSlice.reducer;

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { signupUser } from "../store/slices/authSlice";
+import { clearAuthError, signupUser } from "../store/slices/authSlice";
 import { useNavigate } from "react-router-dom";
+import styles from "./AuthForms.module.css";
 
 const SignupForm = () => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const SignupForm = () => {
   });
 
   const [successMessage, setSuccessMessage] = useState("");
+  const [validationError, setValidationError] = useState("");
 
   useEffect(() => {
     if (successMessage) {
@@ -34,17 +36,25 @@ const SignupForm = () => {
       ...formData,
       [name]: type === "checkbox" ? checked : value,
     });
+    setValidationError("");
+    dispatch(clearAuthError());
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confPassword) {
-      return alert("Passwords do not match!");
+      setValidationError(
+        "Passwords do not match. Please check them and try again."
+      );
+      return;
     }
 
     if (!formData.policy) {
-      return alert("You must agree to the Terms & Conditions.");
+      setValidationError(
+        "Please agree to the Terms & Conditions to create an account."
+      );
+      return;
     }
 
     const resultAction = await dispatch(signupUser(formData));
@@ -63,18 +73,27 @@ const SignupForm = () => {
 
   return (
     // <div className="container-fluid d-flex justify-content-center align-items-center vh-100">
-    <div className="container py-5">
-      <div className="col-md-6 col-lg-4 mx-auto">
+    <div className={`container ${styles.page}`}>
+      <div className="mx-auto">
         <form onSubmit={handleSubmit}>
-          <div
-            className="bg-primary p-4 rounded shadow"
-            style={{ maxWidth: "500px", margin: "auto" }}
-          >
+          <div className={styles.card}>
             <h3 className="text-center text-white">Create Your Free Account</h3>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {(validationError || error) && (
+              <div
+                className={`alert alert-danger ${styles.error}`}
+                role="alert"
+              >
+                {validationError || error}
+              </div>
+            )}
             {successMessage && (
-              <div className="alert alert-success">{successMessage}</div>
+              <div
+                className={`alert alert-success ${styles.success}`}
+                role="status"
+              >
+                {successMessage}
+              </div>
             )}
 
             <div className="mb-3">

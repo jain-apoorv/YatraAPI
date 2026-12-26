@@ -1,6 +1,6 @@
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { logoutAndReset, logoutUser } from "../store/slices/authSlice";
+import { logoutAndReset } from "../store/slices/authSlice";
 import logo from "../assets/yatraNavBar.png";
 
 const Navbar = () => {

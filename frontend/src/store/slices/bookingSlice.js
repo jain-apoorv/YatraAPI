@@ -1,6 +1,7 @@
 // src/store/slices/bookingSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { fetchTourById, fetchTours } from "./tourSlice";
+import { requestJson } from "../apiRequest";
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 // Fetch the current user's bookings
 export const fetchBookings = createAsyncThunk(
@@ -8,11 +9,9 @@ export const fetchBookings = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiURL + "/bookings", {
+      const data = await requestJson(apiURL + "/bookings", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to fetch bookings");
       return data.data.bookings;
     } catch (err) {
       return rejectWithValue(err.message);
@@ -26,7 +25,7 @@ export const createBooking = createAsyncThunk(
   async ({ tourId, startDate, passengers }, { rejectWithValue, dispatch }) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiURL + `/tours/${tourId}/createBooking`, {
+      const data = await requestJson(apiURL + `/tours/${tourId}/createBooking`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -34,8 +33,6 @@ export const createBooking = createAsyncThunk(
         },
         body: JSON.stringify({ tour: tourId, startDate, passengers }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Booking failed");
       // refresh tours so spotsLeftPerDate is updated
       dispatch(fetchTourById(tourId));
       dispatch(fetchTours());
@@ -56,7 +53,7 @@ export const updateBooking = createAsyncThunk(
     const token = localStorage.getItem("token");
     const { selectedTour } = getState().tour;
     try {
-      const res = await fetch(apiURL + `/bookings/${bookingId}/updatePeople`, {
+      const data = await requestJson(apiURL + `/bookings/${bookingId}/updatePeople`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -64,8 +61,6 @@ export const updateBooking = createAsyncThunk(
         },
         body: JSON.stringify({ passengersToAdd, passengersToDelete }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Update failed");
       // refresh tours & bookings
       if (selectedTour) dispatch(fetchTourById(selectedTour._id));
       dispatch(fetchTours());
@@ -84,12 +79,10 @@ export const cancelBooking = createAsyncThunk(
     const token = localStorage.getItem("token");
     const { selectedTour } = getState().tour;
     try {
-      const res = await fetch(apiURL + `/bookings/${bookingId}/cancel`, {
+      await requestJson(apiURL + `/bookings/${bookingId}/cancel`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Cancel failed");
       // refresh tours & bookings
       if (selectedTour) dispatch(fetchTourById(selectedTour._id));
       dispatch(fetchTours());

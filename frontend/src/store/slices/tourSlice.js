@@ -1,5 +1,6 @@
 // src/redux/tourSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { requestJson } from "../apiRequest";
 const apiURL = import.meta.env.VITE_BACKEND_URL;
 // Fetch all tours
 export const fetchTours = createAsyncThunk(
@@ -7,11 +8,9 @@ export const fetchTours = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiURL + "/tours", {
+      const data = await requestJson(apiURL + "/tours", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to fetch tours");
       return data.data.allTours;
     } catch (err) {
       return rejectWithValue(err.message);
@@ -25,11 +24,9 @@ export const fetchTourById = createAsyncThunk(
   async (tourId, { rejectWithValue }) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiURL + `/tours/${tourId}`, {
+      const data = await requestJson(apiURL + `/tours/${tourId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to fetch tour");
       return data.data.tour;
     } catch (err) {
       return rejectWithValue(err.message);
