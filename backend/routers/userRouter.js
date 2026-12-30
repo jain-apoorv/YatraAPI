@@ -1,4 +1,3 @@
-const fs = require('fs');
 const express = require('express');
 const userControllers = require('./../controllers/userControllers');
 const authController = require('./../controllers/authController');
@@ -6,24 +5,50 @@ const { signup, login } = require('./../controllers/authController');
 
 const userRouter = express.Router();
 
-userRouter.param('id', userControllers.checkID);
-
-userRouter.route('/').get(authController.protect, userControllers.getUsers);
-userRouter.route('/').post(authController.protect, userControllers.postUser);
 userRouter.route('/signup').post(signup);
 userRouter.route('/login').post(login);
-
 userRouter.route('/forgotPassword').post(authController.forgotPassword);
 userRouter
   .route('/resetPassword/:resetToken')
   .patch(authController.resetPassword);
 
-userRouter
-  .route('/updateData')
-  .patch(authController.protect, userControllers.updateMe);
+userRouter.use(authController.protect);
+
+userRouter.route('/me').get(userControllers.getMe);
+userRouter.route('/updateData').patch(userControllers.updateMe);
+userRouter.route('/deleteAccount').delete(userControllers.deleteMe);
 
 userRouter
-  .route('/deleteAccount')
-  .delete(authController.protect, userControllers.deleteMe);
+  .route('/apply-trainee')
+  .post(authController.restrictTo('user'), userControllers.applyForTrainee);
+
+userRouter
+  .route('/applications')
+  .get(
+    authController.restrictTo('admin'),
+    userControllers.getTraineeApplications
+  );
+
+userRouter
+  .route('/override-role')
+  .patch(
+    authController.restrictTo('admin'),
+    userControllers.overrideUserRoleByEmail
+  );
+
+userRouter
+  .route('/:id/review-application')
+  .patch(
+    authController.restrictTo('admin'),
+    userControllers.reviewTraineeApplication
+  );
+
+userRouter
+  .route('/:id/role')
+  .patch(authController.restrictTo('admin'), userControllers.updateUserRole);
+
+userRouter
+  .route('/')
+  .get(authController.restrictTo('admin'), userControllers.getUsers);
 
 module.exports = userRouter;

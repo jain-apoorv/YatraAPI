@@ -12,6 +12,22 @@ exports.createBooking = catchAsync(async (req, res, next) => {
   // 1. Load the tour and validate
   const tour = await Tour.findById(tourId);
   if (!tour) return next(new AppError('No tour found with that ID', 404));
+
+  if (tour.status !== 'open') {
+    return next(
+      new AppError('This tour is not currently open for bookings.', 400)
+    );
+  }
+
+  if (!tour.guides || tour.guides.length === 0) {
+    return next(
+      new AppError(
+        'This tour cannot be booked yet because no guide is currently assigned.',
+        400
+      )
+    );
+  }
+
   const dateIndex = tour.startDates.findIndex(
     (date) => new Date(date).toISOString() === new Date(startDate).toISOString()
   );
@@ -38,7 +54,6 @@ exports.createBooking = catchAsync(async (req, res, next) => {
       passengers,
     });
   } catch (err) {
-    // Booking creation failed (e.g. unique index). No tour.save() was called, so tour unchanged.
     return next(err);
   }
 
@@ -46,7 +61,6 @@ exports.createBooking = catchAsync(async (req, res, next) => {
   try {
     await tour.save();
   } catch (err) {
-    // Tour save failed → roll back the booking we just created
     await Booking.findByIdAndDelete(booking._id);
     return next(
       new AppError(
@@ -65,7 +79,10 @@ exports.createBooking = catchAsync(async (req, res, next) => {
 
 exports.getMyBookings = catchAsync(async (req, res, next) => {
   const userID = req.user.id;
-  const bookings = await Booking.find({ user: userID }).populate('tour');
+  const bookings = await Booking.find({ user: userID }).populate({
+    path: 'tour',
+    populate: { path: 'guides', select: 'name email role photo' },
+  });
 
   res.status(200).json({
     status: 'success',
@@ -74,12 +91,23 @@ exports.getMyBookings = catchAsync(async (req, res, next) => {
   });
 });
 
-// ✅ Final version of getBookingById
 exports.getBookingById = catchAsync(async (req, res, next) => {
-  const booking = await Booking.findById(req.params.bookingId).populate('tour');
+  const booking = await Booking.findById(req.params.bookingId).populate({
+    path: 'tour',
+    populate: { path: 'guides', select: 'name email role photo' },
+  });
 
   if (!booking) {
     return next(new AppError('No booking found with that ID', 404));
+  }
+
+  if (
+    booking.user.toString() !== req.user.id &&
+    req.user.role !== 'admin'
+  ) {
+    return next(
+      new AppError('You do not have permission to view this booking.', 403)
+    );
   }
 
   res.status(200).json({
@@ -94,7 +122,6 @@ exports.updateBookingPeople = catchAsync(async (req, res, next) => {
   const bookingId = req.params.bookingId;
   const { passengersToAdd = [], passengersToDelete = [] } = req.body;
 
-  // 1. Load booking & tour
   const booking = await Booking.findById(bookingId);
   if (!booking) {
     return next(new AppError('Booking not found', 404));
@@ -114,13 +141,10 @@ exports.updateBookingPeople = catchAsync(async (req, res, next) => {
     return next(new AppError('Invalid start date', 400));
   }
 
-  // 2. Compute original state for rollback
   const originalSpots = tour.spotsLeftPerDate[dateIndex];
   const originalPassengers = booking.passengers.slice();
   const originalPrice = booking.price;
 
-  // 3. Apply in-memory changes
-  //   a) Delete
   let deletedCount = 0;
   if (passengersToDelete.length) {
     const before = booking.passengers.length;
@@ -131,7 +155,6 @@ exports.updateBookingPeople = catchAsync(async (req, res, next) => {
     tour.spotsLeftPerDate[dateIndex] += deletedCount;
   }
 
-  //   b) Add
   let addedCount = 0;
   if (passengersToAdd.length) {
     if (tour.spotsLeftPerDate[dateIndex] < passengersToAdd.length) {
@@ -151,41 +174,33 @@ exports.updateBookingPeople = catchAsync(async (req, res, next) => {
     tour.spotsLeftPerDate[dateIndex] -= addedCount;
   }
 
-  //   c) No zero-passenger bookings
   if (booking.passengers.length === 0) {
     return next(new AppError('Must have at least one passenger', 400));
   }
 
-  //   d) Recalculate price
   const pricePerPerson = originalPrice / originalPassengers.length;
   booking.price =
     originalPrice +
     addedCount * pricePerPerson -
     deletedCount * pricePerPerson * 0.8;
 
-  // 4. Persist **Tour** first, so we can rollback it if Booking fails
   try {
     await tour.save();
   } catch (err) {
-    // revert in-memory booking changes
     booking.passengers = originalPassengers;
     booking.price = originalPrice;
-    // revert tour in-memory
     tour.spotsLeftPerDate[dateIndex] = originalSpots;
     return next(new AppError('Failed to update tour slots. Try again.', 500));
   }
 
-  // 5. Persist **Booking** next
   try {
     await booking.save();
   } catch (err) {
-    // roll back tour if booking save fails
     tour.spotsLeftPerDate[dateIndex] = originalSpots;
     await tour.save();
     return next(new AppError('Failed to update booking. Try again.', 500));
   }
 
-  // 6. Success
   res.status(200).json({
     status: 'success',
     data: {
@@ -199,20 +214,17 @@ exports.updateBookingPeople = catchAsync(async (req, res, next) => {
 exports.cancelBooking = catchAsync(async (req, res, next) => {
   const bookingId = req.params.bookingId;
 
-  // 1. Load the booking
   const booking = await Booking.findById(bookingId);
   if (!booking) {
     return next(new AppError('Booking not found', 404));
   }
 
-  // 2. Ensure user owns it
   if (booking.user.toString() !== req.user.id) {
     return next(
       new AppError('You do not have permission to cancel this booking.', 403)
     );
   }
 
-  // 3. Load tour and record original spots
   const tour = await Tour.findById(booking.tour);
   const refundAmount = 0.8 * booking.price;
   let originalSpots, dateIndex;
@@ -228,12 +240,10 @@ exports.cancelBooking = catchAsync(async (req, res, next) => {
     }
   }
 
-  // 4. Persist Tour update first
   if (tour && dateIndex !== -1) {
     try {
       await tour.save();
     } catch (err) {
-      // Rollback in-memory change
       tour.spotsLeftPerDate[dateIndex] = originalSpots;
       return next(
         new AppError('Failed to restore tour spots; cancellation aborted.', 500)
@@ -241,11 +251,9 @@ exports.cancelBooking = catchAsync(async (req, res, next) => {
     }
   }
 
-  // 5. Delete the booking
   try {
     await Booking.findByIdAndDelete(bookingId);
   } catch (err) {
-    // Roll back tour spots if booking deletion fails
     if (tour && dateIndex !== -1) {
       tour.spotsLeftPerDate[dateIndex] = originalSpots;
       await tour.save();
@@ -255,7 +263,6 @@ exports.cancelBooking = catchAsync(async (req, res, next) => {
     );
   }
 
-  // 6. Success response
   res.status(200).json({
     status: 'success',
     message: 'Booking cancelled successfully.',

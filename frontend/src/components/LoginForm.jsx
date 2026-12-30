@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { clearAuthError, loginUser } from "../store/slices/authSlice";
+import { getHomeRouteForRole } from "../store/apiRequest";
 import styles from "./AuthForms.module.css";
 
 const LoginForm = () => {
@@ -31,26 +32,23 @@ const LoginForm = () => {
 
   useEffect(() => {
     if (token && user) {
-      navigate("/tours");
+      navigate(getHomeRouteForRole(user.role));
     }
   }, [token, user, navigate]);
 
   return (
-    // <div className="container-fluid d-flex justify-content-center align-items-center vh-100">
     <div className={`container ${styles.page}`}>
       <div className="mx-auto">
         <form onSubmit={handleSubmit}>
           <div className={styles.card}>
             <h3 className="text-center text-white">Please Login to access</h3>
 
-            {/* Error Message */}
             {error && (
               <div className={`alert alert-danger ${styles.error}`} role="alert">
                 {error}
               </div>
             )}
 
-            {/* Email Input */}
             <label htmlFor="email" className="form-label text-white mt-3">
               Email
             </label>
@@ -70,7 +68,6 @@ const LoginForm = () => {
               />
             </div>
 
-            {/* Password Input */}
             <label htmlFor="password" className="form-label text-white">
               Password
             </label>
@@ -90,14 +87,12 @@ const LoginForm = () => {
               />
             </div>
 
-            {/* Forgot Password Link */}
             <div className="text-end">
               <a href="#" className="text-white">
                 Forgot Password?
               </a>
             </div>
 
-            {/* Login Button */}
             <div className="text-center mt-3">
               <button
                 type="submit"
@@ -108,7 +103,6 @@ const LoginForm = () => {
               </button>
             </div>
 
-            {/* Sign Up Link */}
             <div className="text-center text-white mt-3">
               Don't have an account?{" "}
               <Link to="/signup" className="text-light">

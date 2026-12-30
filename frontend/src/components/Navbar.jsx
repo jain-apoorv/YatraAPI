@@ -3,15 +3,22 @@ import { useSelector, useDispatch } from "react-redux";
 import { logoutAndReset } from "../store/slices/authSlice";
 import logo from "../assets/yatraNavBar.png";
 
+const roleBadgeStyle = {
+  admin: "bg-danger",
+  guide: "bg-success",
+  trainee: "bg-warning text-dark",
+  user: "bg-secondary",
+};
+
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const { user, isLoggedIn } = useSelector((state) => state.auth);
+  const role = user?.role || "user";
 
   const handleLogout = () => {
-    // dispatch(logoutUser());
     dispatch(logoutAndReset());
     navigate("/");
   };
@@ -66,7 +73,47 @@ const Navbar = () => {
                 Tours
               </Link>
             </li>
-            {isLoggedIn && (
+
+            {isLoggedIn && role === "admin" && (
+              <li className="nav-item">
+                <Link
+                  className={`nav-link ${
+                    location.pathname.startsWith("/admin") ? "active" : ""
+                  }`}
+                  to="/admin"
+                >
+                  Admin Dashboard
+                </Link>
+              </li>
+            )}
+
+            {isLoggedIn && role === "guide" && (
+              <li className="nav-item">
+                <Link
+                  className={`nav-link ${
+                    location.pathname.startsWith("/guide") ? "active" : ""
+                  }`}
+                  to="/guide"
+                >
+                  Guide Dashboard
+                </Link>
+              </li>
+            )}
+
+            {isLoggedIn && role === "trainee" && (
+              <li className="nav-item">
+                <Link
+                  className={`nav-link ${
+                    location.pathname.startsWith("/trainee") ? "active" : ""
+                  }`}
+                  to="/trainee"
+                >
+                  Trainee Dashboard
+                </Link>
+              </li>
+            )}
+
+            {isLoggedIn && (role === "user" || role === "trainee") && (
               <li className="nav-item">
                 <Link
                   className={`nav-link ${
@@ -78,13 +125,33 @@ const Navbar = () => {
                 </Link>
               </li>
             )}
+
+            {isLoggedIn && role === "user" && (
+              <li className="nav-item">
+                <Link
+                  className={`nav-link ${
+                    location.pathname.startsWith("/become-guide") ? "active" : ""
+                  }`}
+                  to="/become-guide"
+                >
+                  Become a Guide
+                </Link>
+              </li>
+            )}
           </ul>
           <div className="d-flex gap-2">
             {isLoggedIn ? (
-              <div className="d-flex align-items-center">
-                <span className="navbar-text me-3">Welcome, {user?.name}</span>
+              <div className="d-flex align-items-center gap-2">
+                <span className="navbar-text">Welcome, {user?.name}</span>
+                <span
+                  className={`badge text-uppercase ${
+                    roleBadgeStyle[role] || "bg-secondary"
+                  }`}
+                >
+                  {role}
+                </span>
                 <button
-                  className="btn btn-outline-danger"
+                  className="btn btn-outline-danger ms-2"
                   onClick={handleLogout}
                 >
                   Logout

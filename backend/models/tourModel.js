@@ -1,5 +1,78 @@
 const mongoose = require('mongoose');
 
+const traineeRequestSchema = new mongoose.Schema(
+  {
+    trainee: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+    },
+    note: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    requestedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    reviewedBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { _id: true }
+);
+
+const optOutRequestSchema = new mongoose.Schema(
+  {
+    guide: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    reason: {
+      type: String,
+      required: [true, 'Please provide a reason for opting out'],
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+    },
+    requestedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    reviewedBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+    adminNote: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+  },
+  { _id: true }
+);
+
 const schemaa = new mongoose.Schema(
   {
     name: {
@@ -68,12 +141,58 @@ const schemaa = new mongoose.Schema(
       default: 0,
     },
 
+    status: {
+      type: String,
+      enum: ['draft', 'open', 'completed'],
+      default: 'open',
+    },
+
+    maxGuides: {
+      type: Number,
+      default: 2,
+      min: [1, 'A tour must allow at least 1 guide'],
+    },
+
+    maxTrainees: {
+      type: Number,
+      default: 2,
+      min: [0, 'Max trainees cannot be negative'],
+    },
+
     guides: [
       {
         type: mongoose.Schema.ObjectId,
         ref: 'User',
       },
     ],
+
+    trainees: [
+      {
+        type: mongoose.Schema.ObjectId,
+        ref: 'User',
+      },
+    ],
+
+    traineeRequests: {
+      type: [traineeRequestSchema],
+      default: [],
+    },
+
+    optOutRequests: {
+      type: [optOutRequestSchema],
+      default: [],
+    },
+
+    needsGuideAlert: {
+      type: Boolean,
+      default: false,
+    },
+
+    createdBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      default: null,
+    },
 
     startLocation: {
       // GeoJSON
@@ -112,13 +231,5 @@ const schemaa = new mongoose.Schema(
   }
 );
 
-// schemaa.virtual('durationWeeks').get(function (req, res) {
-//   return this.duration / 7;
-// });
-// schemaa.pre('save', function () {
-//   console.log(this);
-// });
-
-const Tour = mongoose.model('Tour', schemaa); // like a constructor function. telling Mongoose to create or access a MongoDB collection named "tours" plural
-
+const Tour = mongoose.model('Tour', schemaa);
 module.exports = Tour;
