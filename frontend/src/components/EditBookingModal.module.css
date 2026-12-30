@@ -1,19 +1,299 @@
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 20, 30, 0.62);
+  backdrop-filter: blur(3px);
 }
 
 .modal {
-  width: 90%;
-  max-width: 600px;
-  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 42rem);
+  max-height: min(90vh, 54rem);
+  overflow: hidden;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1.1rem;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.28);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.3rem 1.4rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.headingIcon {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 2.8rem;
+  place-items: center;
+  color: #0878bd;
+  background: #e8f5fb;
+  border-radius: 0.8rem;
+}
+
+.eyebrow {
+  color: #16829a;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.modalHeader h2 {
+  margin: 0.12rem 0 0;
+  color: var(--bs-emphasis-color);
+  font-size: 1.3rem;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+.modalHeader p {
+  margin: 0.3rem 0 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.84rem;
+}
+
+.closeButton {
+  display: grid;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: 0 0 2.3rem;
+  place-items: center;
+  margin-left: auto;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50%;
+}
+
+.closeButton:hover,
+.closeButton:focus-visible {
+  color: var(--bs-emphasis-color);
+  background: var(--bs-secondary-bg);
+  outline: 2px solid rgba(13, 110, 253, 0.24);
+  outline-offset: 1px;
+}
+
+.modalBody {
   overflow-y: auto;
+  padding: 1.2rem 1.4rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.2rem 0 0.65rem;
+}
+
+.sectionHeading h3 {
+  margin: 0;
+  color: var(--bs-emphasis-color);
+  font-size: 0.96rem;
+  font-weight: 750;
+}
+
+.sectionHeading > span {
+  color: var(--bs-secondary-color);
+  font-size: 0.78rem;
+}
+
+.passengerList {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.passengerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.7rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.7rem;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.markedForRemoval {
+  opacity: 0.62;
+}
+
+.passengerAvatar {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 2.2rem;
+  place-items: center;
+  color: #0878bd;
+  background: #e0f1fa;
+  border-radius: 50%;
+  font-weight: 750;
+}
+
+.passengerInfo {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.passengerInfo strong {
+  overflow: hidden;
+  color: var(--bs-emphasis-color);
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.passengerInfo small {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+}
+
+.removeButton,
+.undoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.removeButton {
+  color: #b42332;
+  background: #fff;
+  border: 1px solid #efc1c6;
+}
+
+.removeButton:hover {
+  color: #fff;
+  background: #bb2d3b;
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  color: #0878bd;
+  background: transparent;
+  border: 1px solid #b7d9eb;
+  border-radius: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.addButton:hover {
+  color: #05649e;
+  background: #eef8fc;
+}
+
+.emptyHint {
+  margin: 0 0 1.2rem;
+  padding: 0.8rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+}
+
+.newPassengerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(5rem, 0.65fr) minmax(7rem, 0.85fr) 2.5rem;
+  align-items: end;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  padding: 0.8rem;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+}
+
+.newPassengerRow label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.newPassengerRow :global(.form-control),
+.newPassengerRow :global(.form-select) {
+  min-height: 2.55rem;
+  font-size: 0.85rem;
+}
+
+.removeDraftButton {
+  display: grid;
+  width: 2.5rem;
+  height: 2.55rem;
+  place-items: center;
+  color: #b42332;
+  background: transparent;
+  border: 1px solid #efc1c6;
+  border-radius: 0.55rem;
+}
+
+.removeDraftButton:hover {
+  color: #fff;
+  background: #bb2d3b;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+}
+
+:global(html[data-bs-theme="dark"]) .headingIcon,
+:global(html[data-bs-theme="dark"]) .passengerAvatar {
+  color: #8dd7ff;
+  background: #203d4f;
+}
+
+:global(html[data-bs-theme="dark"]) .removeButton {
+  color: #ff9ca5;
+  background: #2b2025;
+  border-color: #67414a;
+}
+
+:global(html[data-bs-theme="dark"]) .addButton {
+  color: #8dd7ff;
+  border-color: #42687c;
+}
+
+:global(html[data-bs-theme="dark"]) .addButton:hover {
+  color: #dff5ff;
+  background: #203d4f;
+}
+
+:global(html[data-bs-theme="dark"]) .removeDraftButton {
+  color: #ff9ca5;
+  border-color: #67414a;
+}
+
+@media (max-width: 575.98px) {
+  .modalOverlay { padding: 0.5rem; }
+  .modal { max-height: 94vh; border-radius: 0.9rem; }
+  .modalHeader { padding: 1rem; }
+  .modalBody { padding: 1rem; }
+  .modalFooter { padding: 0.8rem 1rem; }
+  .newPassengerRow { grid-template-columns: 1fr 1fr; }
+  .newPassengerRow > div:first-child { grid-column: 1 / -1; }
 }

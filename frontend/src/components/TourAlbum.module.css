@@ -402,3 +402,96 @@
     animation-duration: 1.8s;
   }
 }
+
+:global(html[data-bs-theme="dark"]) .tourPage {
+  color: #e5eaf0;
+  background: #101820;
+}
+
+:global(html[data-bs-theme="dark"]) .sidebar,
+:global(html[data-bs-theme="dark"]) .statusCard {
+  color: #e5eaf0;
+  background: #18232e;
+  border-color: #34424f;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
+}
+
+:global(html[data-bs-theme="dark"]) .sidebarHeading {
+  border-bottom-color: #34424f;
+}
+
+:global(html[data-bs-theme="dark"]) .sidebarHeading h2,
+:global(html[data-bs-theme="dark"]) .resultsHeading h1 {
+  color: #edf3f8;
+}
+
+:global(html[data-bs-theme="dark"]) .eyebrow,
+:global(html[data-bs-theme="dark"]) .resultsSummary,
+:global(html[data-bs-theme="dark"]) .statusCard p {
+  color: #b8c4ce;
+}
+
+:global(html[data-bs-theme="dark"]) .sidebar :global(.form-label) {
+  color: #d5dee6;
+}
+
+:global(html[data-bs-theme="dark"]) .sidebar :global(.form-control),
+:global(html[data-bs-theme="dark"]) .sidebar :global(.form-select) {
+  color: #edf3f8;
+  background-color: #111b24;
+  border-color: #465461;
+}
+
+:global(html[data-bs-theme="dark"]) .sidebar :global(.form-control)::placeholder {
+  color: #9aa8b4;
+}
+
+:global(html[data-bs-theme="dark"]) .resetButton,
+:global(html[data-bs-theme="dark"]) .clearAllButton {
+  color: #81c4ff;
+}
+
+:global(html[data-bs-theme="dark"]) .closeButton {
+  color: #e5eaf0;
+  background: #293744;
+}
+
+:global(html[data-bs-theme="dark"]) .closeButton:hover,
+:global(html[data-bs-theme="dark"]) .closeButton:focus-visible {
+  background: #3a4b5a;
+}
+
+:global(html[data-bs-theme="dark"]) .resultCount {
+  color: #9ce6d8;
+  background: #173b3b;
+}
+
+:global(html[data-bs-theme="dark"]) .filterChip {
+  color: #b2eee2;
+  background: #173b3b;
+  border-color: #28615b;
+}
+
+:global(html[data-bs-theme="dark"]) .mobileFilterButton {
+  color: #e5eaf0;
+  background: #18232e;
+  border-color: #34424f;
+}
+
+:global(html[data-bs-theme="dark"]) .filterButtonLabel > span {
+  color: #76d9ca;
+}
+
+:global(html[data-bs-theme="dark"]) .sheetFooter {
+  background: #18232e;
+  border-top-color: #34424f;
+}
+
+:global(html[data-bs-theme="dark"]) .loadingMark {
+  border-color: #34424f;
+  border-top-color: #6ed9e8;
+}
+
+:global(html[data-bs-theme="dark"]) .errorCard {
+  border-color: #75444b;
+}

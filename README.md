@@ -15,6 +15,7 @@ A full-stack Tour Booking application comprising a robust **Backend YatraAPI**  
 - **CRUD Operations**: Create, read, update, delete tour records.
 - **Advanced Querying**: Filtering, sorting, field selection, and pagination using query parameters.
 - **Authentication & Authorization**: User signup/login with JWT, protected routes for booking and profile.
+- **Profile Management**: Signed-in users can view and update their name, email, and profile photo URL.
 - **Booking Management**: Create, view, update, cancel bookings linked to authenticated users.
 
 ### API Endpoints
@@ -33,10 +34,10 @@ A full-stack Tour Booking application comprising a robust **Backend YatraAPI**  
 | GET    | `/api/v1/tours?page=2&limit=5`   | Pagination                                 |
 | GET    | `/api/v1/tours?price[gte]=500`   | Filter tours with price ≥ 500              |
 | **Users & Auth**                                              |                                            |
-| POST   | `/api/v1/usres/signup`            | Register a new user                        |
+| POST   | `/api/v1/users/signup`            | Register a new user                        |
 | POST   | `/api/v1/users/login`             | Login and receive JWT                      |
 | GET    | `/api/v1/users/me`               | Get current user profile (protected)       |
-| PATCH  | `/api/v1/users/me`               | Update user data (protected)               |
+| PATCH  | `/api/v1/users/updateData`       | Update name, email, or photo (protected)   |
 | **Bookings**                                                  |                                            |
 | GET    | `/api/v1/bookings`               | Retrieve bookings of the logged in user|
 | GET    | `/api/v1/bookings/:id`           | Retrieve a specific booking by ID          |

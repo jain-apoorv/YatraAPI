@@ -2,10 +2,10 @@
 
 .overlay {
   position: fixed;
-  top: 0;
+  top: var(--yatra-navbar-height, 5.375rem);
   left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100dvh - var(--yatra-navbar-height, 5.375rem));
   background: rgba(0, 0, 0, 0.4);
   display: flex;
   justify-content: flex-end;
@@ -19,6 +19,36 @@
   overflow-y: auto;
   padding: 2rem 1.5rem;
   box-sizing: border-box;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 2.4rem;
+  color: var(--bs-body-color);
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.closeButton:hover:not(:disabled),
+.closeButton:focus-visible {
+  color: var(--bs-emphasis-color);
+  background: var(--bs-secondary-bg);
+  outline: 2px solid rgba(13, 110, 253, 0.25);
+  outline-offset: 1px;
+}
+
+.closeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .sidebar h4 {
@@ -43,7 +73,7 @@
 }
 
 .add-passenger {
-  background: #f8f9fa;
+  background: var(--bs-tertiary-bg);
   padding: 1rem;
   border-radius: 0.25rem;
   margin-bottom: 1rem;
@@ -67,9 +97,219 @@
   width: min(440px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  background: #fff;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
   padding: 1.5rem;
   border-radius: 0.25rem;
+}
+
+.summaryEyebrow,
+.successEyebrow {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  color: #16829a;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.modal h2 {
+  margin: 0 0 1.1rem;
+  color: var(--bs-emphasis-color);
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+
+.inlineError {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 0.85rem;
+  color: #842029;
+  background: #f8d7da;
+  border: 1px solid #f1aeb5;
+  border-radius: 0.65rem;
+  font-size: 0.84rem;
+}
+
+.bookingLookup {
+  margin: -0.35rem 0 0.9rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.82rem;
+}
+
+.existingBookingNotice {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.2rem 0 1rem;
+  padding: 0.75rem;
+  color: #174b3b;
+  background: #e5f5ed;
+  border: 1px solid #b9e2cc;
+  border-radius: 0.7rem;
+  font-size: 0.84rem;
+}
+
+.bookingCheck {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  place-items: center;
+  color: #087b55;
+  background: #c9ecda;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.existingBookingText {
+  display: grid;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.existingBookingText > span {
+  color: #386857;
+  font-size: 0.76rem;
+}
+
+.manageBookingLink {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.42rem 0.6rem;
+  color: #075c43;
+  background: #fff;
+  border: 1px solid #a5d7bb;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.manageBookingLink:hover,
+.manageBookingLink:focus-visible {
+  color: #064a37;
+  background: #f2fbf6;
+  outline: 2px solid rgba(8, 123, 85, 0.2);
+}
+
+.passengerSummary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.passengerInitial {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  place-items: center;
+  color: #0878bd;
+  background: #e3f2fa;
+  border-radius: 50%;
+  font-weight: 750;
+}
+
+.passengerSummary > span:last-child {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.passengerSummary strong { font-size: 0.86rem; }
+.passengerSummary small { color: var(--bs-secondary-color); font-size: 0.74rem; }
+
+.inlineError p {
+  margin: 0;
+}
+
+.inlineError a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: #6b1d26;
+  font-weight: 700;
+}
+
+.successState {
+  padding: 0.6rem 0 0.2rem;
+  text-align: center;
+}
+
+.successIcon {
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  place-items: center;
+  margin: 0 auto 1rem;
+  color: #087b55;
+  background: #ddf5e9;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.successState h2 {
+  margin-bottom: 0.55rem;
+}
+
+.successState p {
+  margin: 0 auto;
+  color: var(--bs-secondary-color);
+  line-height: 1.6;
+}
+
+.successActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+:global(html[data-bs-theme="dark"]) .inlineError {
+  color: #ffdce0;
+  background: #3a252b;
+  border-color: #75444b;
+}
+
+:global(html[data-bs-theme="dark"]) .inlineError a {
+  color: #ffb6bd;
+}
+
+:global(html[data-bs-theme="dark"]) .existingBookingNotice {
+  color: #c8f1dc;
+  background: #19372d;
+  border-color: #32644d;
+}
+
+:global(html[data-bs-theme="dark"]) .bookingCheck {
+  color: #a0efc9;
+  background: #255844;
+}
+
+:global(html[data-bs-theme="dark"]) .existingBookingText > span {
+  color: #add6c1;
+}
+
+:global(html[data-bs-theme="dark"]) .manageBookingLink {
+  color: #bdf2d5;
+  background: #20372e;
+  border-color: #45725a;
+}
+
+:global(html[data-bs-theme="dark"]) .manageBookingLink:hover {
+  color: #effff5;
+  background: #294a39;
+}
+
+:global(html[data-bs-theme="dark"]) .passengerInitial {
+  color: #8dd7ff;
+  background: #203d4f;
+}
+
+:global(html[data-bs-theme="dark"]) .successIcon {
+  color: #a0efc9;
+  background: #1c4839;
 }
 
 @media (max-width: 575.98px) {

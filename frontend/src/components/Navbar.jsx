@@ -1,7 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutAndReset } from "../store/slices/authSlice";
-import logo from "../assets/yatraNavBar.png";
+import { FaChevronDown, FaMoon, FaSignOutAlt, FaSun, FaUser, FaUserCircle } from "react-icons/fa";
+import logo from "../assets/yatraNavBar-transparent.png";
+import "./Navbar.css";
 
 const roleBadgeStyle = {
   admin: "bg-danger",
@@ -10,15 +13,33 @@ const roleBadgeStyle = {
   user: "bg-secondary",
 };
 
-const Navbar = () => {
+const Navbar = ({ darkMode, onToggleDarkMode }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const { user, isLoggedIn } = useSelector((state) => state.auth);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
   const role = user?.role || "user";
 
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (!accountMenuRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
   const handleLogout = () => {
+    setMenuOpen(false);
     dispatch(logoutAndReset());
     navigate("/");
   };
@@ -113,7 +134,7 @@ const Navbar = () => {
               </li>
             )}
 
-            {isLoggedIn && (role === "user" || role === "trainee") && (
+            {isLoggedIn && (
               <li className="nav-item">
                 <Link
                   className={`nav-link ${
@@ -121,7 +142,7 @@ const Navbar = () => {
                   }`}
                   to="/bookings"
                 >
-                  MyBookings
+                  My Bookings
                 </Link>
               </li>
             )}
@@ -141,21 +162,56 @@ const Navbar = () => {
           </ul>
           <div className="d-flex gap-2">
             {isLoggedIn ? (
-              <div className="d-flex align-items-center gap-2">
-                <span className="navbar-text">Welcome, {user?.name}</span>
-                <span
-                  className={`badge text-uppercase ${
-                    roleBadgeStyle[role] || "bg-secondary"
-                  }`}
-                >
-                  {role}
-                </span>
+              <div className="account-menu-wrap" ref={accountMenuRef}>
                 <button
-                  className="btn btn-outline-danger ms-2"
-                  onClick={handleLogout}
+                  type="button"
+                  className={`account-menu-toggle ${menuOpen ? "is-open" : ""}`}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  aria-label={`Account menu for ${user?.name || "user"}`}
+                  onClick={() => setMenuOpen((open) => !open)}
                 >
-                  Logout
+                  {user?.photo ? (
+                    <img className="account-avatar" src={user.photo} alt="" />
+                  ) : (
+                    <FaUserCircle className="account-avatar-icon" aria-hidden="true" />
+                  )}
+                  <span className="account-name">{user?.name}</span>
+                  <FaChevronDown className={`account-chevron ${menuOpen ? "turned" : ""}`} aria-hidden="true" />
                 </button>
+                {menuOpen && (
+                  <div className="account-dropdown" role="menu">
+                    <div className="account-dropdown-heading">
+                      <span className="account-dropdown-name">{user?.name}</span>
+                      <span className="account-dropdown-email">{user?.email}</span>
+                      <span className={`badge text-uppercase mt-2 ${roleBadgeStyle[role] || "bg-secondary"}`}>
+                        {role}
+                      </span>
+                    </div>
+                    <Link
+                      to="/profile"
+                      role="menuitem"
+                      className={`account-dropdown-item ${location.pathname === "/profile" ? "active" : ""}`}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <FaUser aria-hidden="true" /> <span>My Profile</span>
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="account-dropdown-item"
+                      onClick={onToggleDarkMode}
+                    >
+                      {darkMode ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
+                      <span>{darkMode ? "Light mode" : "Dark mode"}</span>
+                      <span className={`theme-switch ${darkMode ? "enabled" : ""}`} aria-hidden="true"><span /></span>
+                    </button>
+                    <div className="account-dropdown-divider" />
+                    <button type="button" role="menuitem" className="account-dropdown-item logout-item" onClick={handleLogout}>
+                      <FaSignOutAlt aria-hidden="true" /> <span>Log out</span>
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <>

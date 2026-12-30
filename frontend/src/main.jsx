@@ -20,6 +20,7 @@ import AdminDashboard from "./components/AdminDashboard.jsx";
 import GuideDashboard from "./components/GuideDashboard.jsx";
 import TraineeDashboard from "./components/TraineeDashboard.jsx";
 import BecomeGuide from "./components/BecomeGuide.jsx";
+import Profile from "./components/Profile.jsx";
 
 const router = createBrowserRouter([
   {
@@ -29,6 +30,14 @@ const router = createBrowserRouter([
       { path: "/", element: <Hero /> },
       { path: "/login", element: <LoginForm /> },
       { path: "/signup", element: <SignupForm /> },
+      {
+        path: "/profile",
+        element: (
+          <PrivateRoute>
+            <Profile />
+          </PrivateRoute>
+        ),
+      },
       {
         path: "/tours",
         element: (

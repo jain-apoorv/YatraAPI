@@ -55,32 +55,38 @@ const BookingDetails = () => {
   };
 
   return (
-    <div className={`container py-4 ${styles.bookingDetails}`}>
-      <h1 className="mb-4 fw-bold text-primary">Booking Details</h1>
-      <h4>{booking.tour.name}</h4>
-      <p>
-        <strong>Start Date:</strong>{" "}
-        {new Date(booking.startDate).toDateString()}
-      </p>
-      <h5>Passengers</h5>
-      <ul>
-        {booking.passengers.map((p) => (
-          <li key={p._id}>
-            {p.name} — {p.age} years old ({p.gender})
-          </li>
-        ))}
-      </ul>
-
-      <button
-        className="btn btn-primary mt-3 me-2"
-        onClick={() => setIsEditModalOpen(true)}
-      >
-        Edit Passengers
-      </button>
-
-      <button className="btn btn-danger mt-3" onClick={handleCancel}>
-        Cancel Booking
-      </button>
+    <main className={`container py-4 ${styles.bookingDetails}`}>
+      <span className={styles.eyebrow}>Your Yatra</span>
+      <h1>Booking details</h1>
+      <section className={styles.bookingCard}>
+        <div className={styles.bookingHeader}>
+          <div>
+            <span className={styles.bookingLabel}>Booked tour</span>
+            <h2>{booking.tour.name}</h2>
+          </div>
+          <span className={styles.dateBadge}>{new Date(booking.startDate).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
+        </div>
+        <div className={styles.passengersHeading}>
+          <h3>Passengers</h3>
+          <span>{booking.passengers.length} {booking.passengers.length === 1 ? "traveler" : "travelers"}</span>
+        </div>
+        <ul className={styles.passengerList}>
+          {booking.passengers.map((p) => (
+            <li key={p._id}>
+              <span className={styles.passengerAvatar}>{p.name?.trim()?.charAt(0)?.toUpperCase() || "Y"}</span>
+              <span><strong>{p.name}</strong><small>{p.age} years old · {p.gender}</small></span>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.actions}>
+          <button className="btn btn-primary" onClick={() => setIsEditModalOpen(true)}>
+            Edit passengers
+          </button>
+          <button className="btn btn-outline-danger" onClick={handleCancel}>
+            Cancel booking
+          </button>
+        </div>
+      </section>
 
       {isEditModalOpen && (
         <EditBookingModal
@@ -104,7 +110,7 @@ const BookingDetails = () => {
           }}
         />
       )}
-    </div>
+    </main>
   );
 };
 

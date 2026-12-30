@@ -182,3 +182,44 @@
     transition: none;
   }
 }
+
+:global(html[data-bs-theme="dark"]) .card {
+  color: #e5eaf0;
+  background: #18232e;
+  border-color: #34424f;
+  box-shadow: 0 0.4rem 1.25rem rgba(0, 0, 0, 0.2);
+}
+
+:global(html[data-bs-theme="dark"]) .card:hover {
+  box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.32);
+}
+
+:global(html[data-bs-theme="dark"]) .imageLink {
+  background: #202c37;
+}
+
+:global(html[data-bs-theme="dark"]) .duration {
+  color: #10202a;
+  background: rgba(240, 246, 250, 0.94);
+}
+
+:global(html[data-bs-theme="dark"]) .location,
+:global(html[data-bs-theme="dark"]) .summary,
+:global(html[data-bs-theme="dark"]) .meta,
+:global(html[data-bs-theme="dark"]) .metaLabel,
+:global(html[data-bs-theme="dark"]) .reviewCount,
+:global(html[data-bs-theme="dark"]) .price span {
+  color: #b8c4ce;
+}
+
+:global(html[data-bs-theme="dark"]) .title,
+:global(html[data-bs-theme="dark"]) .meta strong,
+:global(html[data-bs-theme="dark"]) .price {
+  color: #edf3f8;
+}
+
+:global(html[data-bs-theme="dark"]) .meta > span {
+  color: #c9d4dd;
+  background: #202c37;
+  border-color: #34424f;
+}

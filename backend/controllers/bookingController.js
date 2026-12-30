@@ -54,6 +54,14 @@ exports.createBooking = catchAsync(async (req, res, next) => {
       passengers,
     });
   } catch (err) {
+    if (err.code === 11000) {
+      return next(
+        new AppError(
+          'You already have a booking for this tour and date. Open My Bookings to review it.',
+          409
+        )
+      );
+    }
     return next(err);
   }
 

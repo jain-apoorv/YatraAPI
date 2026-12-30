@@ -1,19 +1,25 @@
 .footer-gradient {
-    background: linear-gradient(180deg, #dceeff 0%, #1E90FF 100%);
+    margin-top: 0 !important;
+    color: #f7fbff;
+    background: linear-gradient(115deg, #12334c 0%, #075d88 55%, #0878bd 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .footer-link.linkedin {
-    color: #0077B5;
-   
+    color: #c6eaff;
 }
 
 .footer-link.gmail {
-    color: #D93025;
-    
+    color: #ffe1d9;
 }
 
 .footer-link:hover {
     text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+html[data-bs-theme="dark"] .footer-gradient {
+    background: linear-gradient(115deg, #0d1b26 0%, #12384d 55%, #15506e 100%);
 }
 
 

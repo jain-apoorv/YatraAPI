@@ -5,7 +5,157 @@ html, body, #root {
   margin: 0;
 }
 
+:root {
+  --yatra-navbar-height: 5.375rem;
+}
+
 body { min-height: 100vh; }
+
+html[data-bs-theme="dark"] body {
+  color: #e5eaf0;
+  background: #101820;
+}
+
+html[data-bs-theme="dark"] .app-container {
+  color: #e5eaf0;
+  background: #101820;
+}
+
+html[data-bs-theme="dark"] .navbar.navbar-light.bg-light {
+  color: #e5eaf0;
+  background: #17222d !important;
+  border-bottom: 1px solid #293744;
+}
+
+html[data-bs-theme="dark"] .navbar-brand img {
+  filter: brightness(0) invert(1);
+}
+
+html[data-bs-theme="dark"] .navbar-light .navbar-nav .nav-link,
+html[data-bs-theme="dark"] .navbar-light .navbar-text {
+  color: #dce5ed;
+}
+
+html[data-bs-theme="dark"] .navbar-light .navbar-nav .nav-link.active,
+html[data-bs-theme="dark"] .navbar-light .navbar-nav .nav-link:hover {
+  color: #fff;
+}
+
+html[data-bs-theme="dark"] .navbar-toggler-icon {
+  filter: invert(1) grayscale(1);
+}
+
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .modal-content,
+html[data-bs-theme="dark"] .list-group-item {
+  color: #e5eaf0;
+  background-color: #18232e;
+  border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] .bg-light {
+  color: #e5eaf0 !important;
+  background-color: #202c37 !important;
+}
+
+html[data-bs-theme="dark"] .text-dark {
+  color: #e5eaf0 !important;
+}
+
+html[data-bs-theme="dark"] .text-primary {
+  color: #78baff !important;
+}
+
+html[data-bs-theme="dark"] .text-success {
+  color: #67d5a2 !important;
+}
+
+html[data-bs-theme="dark"] .text-info {
+  color: #6ed9e8 !important;
+}
+
+html[data-bs-theme="dark"] .text-warning {
+  color: #ffd477 !important;
+}
+
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select {
+  color: #e5eaf0;
+  background-color: #111b24;
+  border-color: #465461;
+}
+
+html[data-bs-theme="dark"] .form-control::placeholder {
+  color: #9aa8b4;
+}
+
+html[data-bs-theme="dark"] .form-control:focus,
+html[data-bs-theme="dark"] .form-select:focus {
+  background-color: #111b24;
+}
+
+html[data-bs-theme="dark"] .dropdown-menu {
+  --bs-dropdown-bg: #18232e;
+  --bs-dropdown-link-color: #e5eaf0;
+  --bs-dropdown-link-hover-bg: #263542;
+  --bs-dropdown-border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] [class*="TourAlbum_tourPage"],
+html[data-bs-theme="dark"] [class*="TourAlbum_sidebar"],
+html[data-bs-theme="dark"] [class*="TourCard_card"] {
+  color: #e5eaf0;
+  background-color: #18232e;
+  border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] [class*="TourAlbum_tourPage"] {
+  background-color: #101820;
+}
+
+html[data-bs-theme="dark"] [class*="TourAlbum_statusCard"] {
+  color: #e5eaf0;
+  background-color: #18232e;
+  border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] [class*="TourAlbum_statusCard"] p,
+html[data-bs-theme="dark"] [class*="TourAlbum_resultsSummary"] {
+  color: #b8c4ce;
+}
+
+html[data-bs-theme="dark"] [class*="TourAlbum_sidebarHeading"] h2,
+html[data-bs-theme="dark"] [class*="TourAlbum_resultsHeading"] h1,
+html[data-bs-theme="dark"] [class*="TourCard_title"],
+html[data-bs-theme="dark"] [class*="TourCard_price"],
+html[data-bs-theme="dark"] [class*="TourCard_meta"] strong {
+  color: #e5eaf0;
+}
+
+html[data-bs-theme="dark"] [class*="TourCard_meta"] > span {
+  color: #c5d0d9;
+  background-color: #202c37;
+  border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] [class*="TourDetail_tourDetail"] .card {
+  color: #e5eaf0;
+  background-color: #18232e;
+  border-color: #34424f;
+}
+
+html[data-bs-theme="dark"] [class*="TourDetail_tourDetail"] .text-secondary {
+  color: #c0ccd7 !important;
+}
+
+html[data-bs-theme="dark"] img[src*="arrow-return-left"] {
+  filter: invert(1);
+}
+
+html[data-bs-theme="dark"] .footer-gradient {
+  color: #e5eaf0;
+  background: linear-gradient(180deg, #192a38 0%, #0d4770 100%);
+}
 
 .app-container {
   display: flex;
