@@ -1,4 +1,13 @@
 import { useState } from "react";
+import { apiURL } from "../store/apiRequest";
+
+const backendOrigin = apiURL.replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
+
+const getGuidePhotoUrl = (photo) => {
+  if (!photo) return "";
+  if (/^https?:\/\//i.test(photo)) return photo;
+  return `${backendOrigin}/img/users/${photo}`;
+};
 
 const GuideCard = function ({ guide }) {
   const [copied, setCopied] = useState(false);
@@ -11,16 +20,22 @@ const GuideCard = function ({ guide }) {
 
   return (
     <div className="d-flex align-items-center border rounded p-3 shadow-sm h-100">
-      <img
-        src={`http://127.0.0.1:3000/img/users/${guide.photo}`}
-        alt={guide.name}
-        className="rounded-circle me-3"
-        style={{
-          width: "50px",
-          height: "50px",
-          objectFit: "cover",
-        }}
-      />
+      {guide.photo ? (
+        <img
+          src={getGuidePhotoUrl(guide.photo)}
+          alt={guide.name}
+          className="rounded-circle me-3"
+          style={{ width: "50px", height: "50px", objectFit: "cover" }}
+        />
+      ) : (
+        <span
+          className="rounded-circle me-3 d-grid place-items-center bg-primary text-white fw-bold"
+          style={{ width: "50px", height: "50px", display: "grid", placeItems: "center" }}
+          aria-label={`${guide.name} profile placeholder`}
+        >
+          {guide.name?.trim()?.charAt(0)?.toUpperCase() || "Y"}
+        </span>
+      )}
       <div className="d-flex flex-column">
         <h6 className="mb-1">{guide.name}</h6>
         <div className="d-flex align-items-center">
