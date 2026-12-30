@@ -2,16 +2,44 @@ const mongoose = require('mongoose');
 const validator = require('validator');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
-const catchAsync = require('../utils/catchAsync');
-const { type } = require('os');
+
+const roleHistorySchema = new mongoose.Schema(
+  {
+    role: {
+      type: String,
+      enum: ['user', 'trainee', 'guide', 'admin'],
+      required: true,
+    },
+    startedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    endedAt: {
+      type: Date,
+      default: null,
+    },
+    changedBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reason: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+  },
+  { _id: true }
+);
+
 const userSchemma = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'A user must have a name: The Faceless man'],
+    required: [true, 'A user must have a name'],
   },
   email: {
     type: String,
-    required: [true, 'A user must have an email id: Arya'],
+    required: [true, 'A user must have an email id'],
     unique: true,
     lowercase: true,
     validate: [validator.isEmail, 'Please fill a valid email address'],
@@ -19,8 +47,29 @@ const userSchemma = new mongoose.Schema({
   photo: { type: String },
   role: {
     type: String,
-    enum: ['admin', 'user', 'guide', 'lead-guide'],
+    enum: ['user', 'trainee', 'guide', 'admin'],
     default: 'user',
+  },
+  roleHistory: {
+    type: [roleHistorySchema],
+    default: [],
+  },
+  guideApplication: {
+    status: {
+      type: String,
+      enum: ['none', 'pending', 'approved', 'rejected'],
+      default: 'none',
+    },
+    bio: { type: String, trim: true, default: '' },
+    experience: { type: String, trim: true, default: '' },
+    appliedAt: { type: Date, default: null },
+    reviewedBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewedAt: { type: Date, default: null },
+    reviewNote: { type: String, trim: true, default: '' },
   },
   password: { type: String, required: true, minLength: 8, select: false },
   passwordConfirm: {
@@ -32,7 +81,7 @@ const userSchemma = new mongoose.Schema({
       },
       message: 'pass and passCnfm dont match',
     },
-  }, // a validator
+  },
 
   resetPasswordToken: String,
   resetPasswordExpires: Date,
@@ -40,15 +89,25 @@ const userSchemma = new mongoose.Schema({
   active: {
     type: Boolean,
     default: true,
-    select: false, // will not show in  results.
+    select: false,
   },
 });
 
 userSchemma.pre('save', async function (next) {
-  console.log(this.password);
+  if (this.isNew && (!this.roleHistory || this.roleHistory.length === 0)) {
+    this.roleHistory = [
+      {
+        role: this.role,
+        startedAt: new Date(),
+        endedAt: null,
+        changedBy: null,
+        reason: 'Account created',
+      },
+    ];
+  }
+
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
-  console.log('what i am doing');
   this.passwordConfirm = undefined;
   next();
 });
@@ -58,17 +117,44 @@ userSchemma.pre(/^find/, async function (next) {
   next();
 });
 
+userSchemma.methods.changeRole = function (newRole, changedBy = null, reason = '') {
+  const now = new Date();
+  if (!Array.isArray(this.roleHistory)) {
+    this.roleHistory = [];
+  }
+  if (this.roleHistory.length === 0) {
+    this.roleHistory.push({
+      role: this.role,
+      startedAt: now,
+      endedAt: now,
+      changedBy: null,
+      reason: 'Initial role',
+    });
+  } else {
+    const activeEntry = this.roleHistory.find((entry) => !entry.endedAt);
+    if (activeEntry) {
+      activeEntry.endedAt = now;
+    }
+  }
+
+  this.role = newRole;
+  this.roleHistory.push({
+    role: newRole,
+    startedAt: now,
+    endedAt: null,
+    changedBy,
+    reason,
+  });
+};
+
 userSchemma.methods.matchPassword = async (entered, actual) => {
   const correct = await bcrypt.compare(entered, actual);
-
   return correct;
 };
 
-// not using catch async inside the userModel
 userSchemma.methods.createResetToken = function () {
   const resetToken = crypto.randomBytes(32).toString('hex');
 
-  // need to understand it fully
   this.resetPasswordToken = crypto
     .createHash('sha256')
     .update(resetToken)
@@ -78,6 +164,5 @@ userSchemma.methods.createResetToken = function () {
   return resetToken;
 };
 
-// userSchemma.methods.passwordChanged = async
 const User = mongoose.model('User', userSchemma);
 module.exports = User;

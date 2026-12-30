@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.jsx";
 import { Provider } from "react-redux";
 import store from "./store/store.js";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -15,14 +14,19 @@ import TourDetail from "./components/TourDetail.jsx";
 import MyBookings from "./components/MyBookings.jsx";
 import BookingDetails from "./components/BookingDetails.jsx";
 import PrivateRoute from "./components/PrivateRoute.jsx";
+import RoleRoute from "./components/RoleRoute.jsx";
 import Hero from "./components/Hero.jsx";
+import AdminDashboard from "./components/AdminDashboard.jsx";
+import GuideDashboard from "./components/GuideDashboard.jsx";
+import TraineeDashboard from "./components/TraineeDashboard.jsx";
+import BecomeGuide from "./components/BecomeGuide.jsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <HomePage />,
     children: [
-      { path: "/", element: <Hero></Hero> },
+      { path: "/", element: <Hero /> },
       { path: "/login", element: <LoginForm /> },
       { path: "/signup", element: <SignupForm /> },
       {
@@ -57,13 +61,46 @@ const router = createBrowserRouter([
           </PrivateRoute>
         ),
       },
+      {
+        path: "/admin",
+        element: (
+          <RoleRoute allowedRoles={["admin"]}>
+            <AdminDashboard />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "/guide",
+        element: (
+          <RoleRoute allowedRoles={["guide"]}>
+            <GuideDashboard />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "/trainee",
+        element: (
+          <RoleRoute allowedRoles={["trainee"]}>
+            <TraineeDashboard />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "/become-guide",
+        element: (
+          <RoleRoute allowedRoles={["user"]}>
+            <BecomeGuide />
+          </RoleRoute>
+        ),
+      },
     ],
   },
 ]);
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <RouterProvider router={router}></RouterProvider>
+      <RouterProvider router={router} />
     </Provider>
   </StrictMode>
 );

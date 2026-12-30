@@ -1,11 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { resetBookingState } from "./bookingSlice";
 import { resetTourState } from "./tourSlice";
-import { friendlyAuthError, requestJson } from "../apiRequest";
+import { authHeaders, friendlyAuthError, requestJson } from "../apiRequest";
+
 const apiURL = import.meta.env.VITE_BACKEND_URL;
+
 const saveToLocalStorage = (user, token) => {
   localStorage.setItem("user", JSON.stringify(user));
-  localStorage.setItem("token", token);
+  if (token) localStorage.setItem("token", token);
 };
 
 const clearLocalStorage = () => {
@@ -61,11 +63,29 @@ export const signupUser = createAsyncThunk(
   }
 );
 
+export const refreshMe = createAsyncThunk(
+  "auth/refreshMe",
+  async (_, { rejectWithValue }) => {
+    try {
+      const data = await requestJson(apiURL + "/users/me", {
+        headers: authHeaders(false),
+      });
+      if (data?.data?.user) {
+        saveToLocalStorage(data.data.user);
+        return data.data.user;
+      }
+      return rejectWithValue("Could not refresh profile");
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
 export const logoutAndReset = () => (dispatch) => {
   clearLocalStorage();
-  dispatch(logoutUser()); // From authSlice
-  dispatch(resetBookingState()); // From bookingSlice
-  dispatch(resetTourState()); // From tourSlice
+  dispatch(logoutUser());
+  dispatch(resetBookingState());
+  dispatch(resetTourState());
 };
 
 const initialState = {
@@ -117,6 +137,10 @@ const authSlice = createSlice({
       .addCase(signupUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+
+      .addCase(refreshMe.fulfilled, (state, action) => {
+        state.user = action.payload;
       });
   },
 });

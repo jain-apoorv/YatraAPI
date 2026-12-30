@@ -1,4 +1,3 @@
-const { decode } = require('punycode');
 const User = require('../models/userModel');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
@@ -19,17 +18,13 @@ exports.signup = catchAsync(async (req, res, next) => {
     email: req.body.email,
     password: req.body.password,
     passwordConfirm: req.body.passwordConfirm,
-    role: req.body.role,
+    role: 'user',
   });
-  console.log(createdUser);
 
-  // const token = jwt.sign({ id: createdUser._id }, process.env.JWT_SECRET, {
-  //   expiresIn: process.env.JWT_EXPIRY,
-  // });
+  createdUser.password = undefined;
 
-  res.status(200).json({
+  res.status(201).json({
     status: 'success',
-    // token: token,
     message: 'a new user created',
     payload: createdUser,
   });
@@ -39,22 +34,22 @@ exports.login = catchAsync(async (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    const err = new AppError('enter the email id and password', 404);
+    const err = new AppError('Please enter your email and password', 400);
     return next(err);
   }
 
   const user = await User.findOne({ email }).select('+password');
-  // console.log(user);
 
   if (!user) {
-    return next(new AppError('incorrect password or email', 401));
+    return next(new AppError('Incorrect email or password', 401));
   }
   const correct = await user.matchPassword(password, user.password);
 
   if (!correct) {
-    return next(new AppError('incorrect password or email', 401));
+    return next(new AppError('Incorrect email or password', 401));
   }
   const token = createJWT(user._id);
+  user.password = undefined;
 
   return res
     .status(200)
@@ -74,10 +69,6 @@ exports.login = catchAsync(async (req, res, next) => {
 });
 
 exports.protect = catchAsync(async (req, res, next) => {
-  //check the token
-  //check if it matches
-  //check if user exists anymore
-  // check if user changed the password?
   let token;
   if (
     req.headers.authorization &&
@@ -87,32 +78,25 @@ exports.protect = catchAsync(async (req, res, next) => {
   }
 
   if (!token) {
-    return next(new AppError('you are not logged in', 401));
+    return next(new AppError('You are not logged in', 401));
   }
 
   const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
 
-  console.log(decoded);
-
   const user = await User.findById(decoded.id);
   if (!user) {
-    return next(new AppError('user doesnot exist', 401));
+    return next(new AppError('User no longer exists', 401));
   }
 
-  // TODO: if (user.changedPassword) {
-  //   console.log(user.changedPassword, decoded.iat);
-  // } will implement it later
   req.user = user;
   next();
 });
 
 exports.restrictTo = function (...roles) {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      console.log(roles);
-      console.log(req.user.role);
+    if (!req.user || !roles.includes(req.user.role)) {
       return next(
-        new AppError('🚫🚫U are not allowed to delete a tour, Stay Away', 403)
+        new AppError('You do not have permission to perform this action', 403)
       );
     }
 
@@ -121,33 +105,26 @@ exports.restrictTo = function (...roles) {
 };
 
 exports.forgotPassword = catchAsync(async (req, res, next) => {
-  // 1. find the user by email
-
   const user = await User.findOne({ email: req.body.email });
 
   if (!user) {
     return next(
-      new AppError('there is no user associated with the provided email', 404)
+      new AppError('There is no user associated with the provided email', 404)
     );
   }
-
-  //2. generate reset token
 
   const resetToken = user.createResetToken();
   await user.save({ validateBeforeSave: false });
 
-  //3. send it to user
-
   const resetLink = `${req.protocol}://${req.get(
     'host'
-  )}/api/v1/usrs/resetPassword/${resetToken}`;
+  )}/api/v1/users/resetPassword/${resetToken}`;
 
-  //
   try {
     await sendEmail({
       email: user.email,
-      message: `this is the reset link ${resetLink}. send a patch request with password and password confirm on this link.`,
-      subject: 'passowrd reset request',
+      message: `This is your reset link: ${resetLink}. Send a PATCH request with password and passwordConfirm to this link.`,
+      subject: 'Password reset request',
     });
   } catch {
     user.resetPasswordExpires = undefined;
@@ -155,7 +132,7 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
     await user.save({ validateBeforeSave: false });
 
     return next(
-      new AppError('server faled to send the token to the mail', 400)
+      new AppError('Server failed to send the reset token email', 400)
     );
   }
 
@@ -166,9 +143,6 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
 });
 
 exports.resetPassword = catchAsync(async (req, res, next) => {
-  // check if the user with token exists
-  // if the token expired or not
-  // passowrd and confirm password provided or not
   const token = crypto
     .createHash('sha256')
     .update(req.params.resetToken)
@@ -180,20 +154,18 @@ exports.resetPassword = catchAsync(async (req, res, next) => {
   });
 
   if (!user) {
-    return next(new AppError('password token invalid', 400));
+    return next(new AppError('Password token is invalid or has expired', 400));
   }
 
-  user.resetPasswordExpires = undefined;
+  user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
   user.password = req.body.password;
   user.passwordConfirm = req.body.passwordConfirm;
 
   await user.save();
 
-  /// TODO: pssword changed at remaining
-
   res.status(200).json({
-    status: 'ok',
-    message: 'password reset successfull',
+    status: 'success',
+    message: 'password reset successful',
   });
 });
