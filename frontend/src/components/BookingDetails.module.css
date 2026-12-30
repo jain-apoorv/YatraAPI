@@ -1,52 +1,176 @@
 .bookingDetails {
-  padding-top: 2rem;
+  max-width: 980px;
+  min-height: 65vh;
+  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-bottom: 4rem;
 }
 
-.bookingDetails h1 {
-  font-size: 2.5rem;
-  color: #007bff;
+.eyebrow,
+.bookingLabel {
+  color: #16829a;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.bookingDetails h4 {
-  font-size: 2rem;
-  color: #495057;
+.bookingDetails > h1 {
+  margin: 0.45rem 0 1.8rem;
+  color: #173a55;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
 }
 
-.bookingDetails p {
+.bookingCard {
+  padding: clamp(1.25rem, 4vw, 2.2rem);
+  background: #fff;
+  border: 1px solid #e2eaf0;
+  border-radius: 1.1rem;
+  box-shadow: 0 0.7rem 2rem rgba(25, 50, 70, 0.07);
+}
+
+.bookingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e7edf1;
+}
+
+.bookingHeader h2 {
+  margin: 0.35rem 0 0;
+  color: #173a55;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 750;
+}
+
+.dateBadge {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.75rem;
+  color: #176b75;
+  background: #e5f4f2;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.passengersHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.4rem 0 0.7rem;
+}
+
+.passengersHeading h3 {
+  margin: 0;
+  color: #173a55;
   font-size: 1.1rem;
-  color: #6c757d;
+  font-weight: 750;
 }
 
-.bookingDetails ul {
-  list-style-type: none;
-  padding-left: 0;
+.passengersHeading > span {
+  color: #617889;
+  font-size: 0.85rem;
 }
 
-.bookingDetails ul li {
-  font-size: 1rem;
-  padding: 5px 0;
-  border-bottom: 1px solid #e0e0e0;
+.passengerList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.bookingDetails .btn {
-  padding: 10px 20px;
-  font-size: 1rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+.passengerList li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f6f9fb;
+  border: 1px solid #e7edf1;
+  border-radius: 0.7rem;
 }
 
-.bookingDetails .btn:hover {
-  background-color: #0056b3;
+.passengerAvatar {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 2.4rem;
+  place-items: center;
+  color: #0878bd;
+  background: #e3f2fa;
+  border-radius: 50%;
+  font-weight: 750;
 }
 
-.bookingDetails .btn-primary {
-  margin-top: 15px;
+.passengerList li > span:last-child {
+  display: grid;
+  gap: 0.15rem;
 }
 
-.bookingDetails .text-danger {
-  font-size: 1.5rem;
-  color: red;
+.passengerList strong {
+  color: #173a55;
+  font-size: 0.9rem;
+}
+
+.passengerList small {
+  color: #617889;
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #e7edf1;
+}
+
+:global(html[data-bs-theme="dark"]) .bookingDetails > h1,
+:global(html[data-bs-theme="dark"]) .bookingHeader h2,
+:global(html[data-bs-theme="dark"]) .passengersHeading h3,
+:global(html[data-bs-theme="dark"]) .passengerList strong {
+  color: #e5eaf0;
+}
+
+:global(html[data-bs-theme="dark"]) .bookingCard {
+  background: #18232e;
+  border-color: #34424f;
+  box-shadow: 0 0.7rem 2rem rgba(0, 0, 0, 0.22);
+}
+
+:global(html[data-bs-theme="dark"]) .bookingHeader,
+:global(html[data-bs-theme="dark"]) .actions {
+  border-color: #34424f;
+}
+
+:global(html[data-bs-theme="dark"]) .dateBadge {
+  color: #9ce6d8;
+  background: #173b3b;
+}
+
+:global(html[data-bs-theme="dark"]) .passengerList li {
+  background: #202c37;
+  border-color: #34424f;
+}
+
+:global(html[data-bs-theme="dark"]) .passengerAvatar {
+  color: #8dd7ff;
+  background: #203d4f;
+}
+
+:global(html[data-bs-theme="dark"]) .passengersHeading > span,
+:global(html[data-bs-theme="dark"]) .passengerList small {
+  color: #b8c4ce;
+}
+
+@media (max-width: 520px) {
+  .bookingHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

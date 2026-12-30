@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FaPlus, FaTimes, FaTrash, FaUndo, FaUser } from "react-icons/fa";
 import styles from "./EditBookingModal.module.css";
 
 const EditBookingModal = ({ booking, onClose, onUpdate }) => {
@@ -38,37 +39,61 @@ const EditBookingModal = ({ booking, onClose, onUpdate }) => {
   };
 
   return (
-    <div className={styles.modalOverlay}>
-      <div className={`bg-white p-4 rounded shadow ${styles.modal}`}>
-        <h4 className="mb-3">Edit Passengers</h4>
+    <div className={styles.modalOverlay} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="edit-passengers-title">
+        <header className={styles.modalHeader}>
+          <div className={styles.headingIcon}><FaUser aria-hidden="true" /></div>
+          <div>
+            <span className={styles.eyebrow}>Booking updates</span>
+            <h2 id="edit-passengers-title">Edit passengers</h2>
+            <p>Update who is travelling on {booking.tour?.name || "this tour"}.</p>
+          </div>
+          <button className={styles.closeButton} type="button" onClick={onClose} aria-label="Close passenger editor">
+            <FaTimes aria-hidden="true" />
+          </button>
+        </header>
 
-        <h5>Existing Passengers</h5>
-        <ul className="list-group mb-3">
+        <div className={styles.modalBody}>
+          <div className={styles.sectionHeading}>
+            <h3>Current passengers</h3>
+            <span>{booking.passengers.length} total</span>
+          </div>
+          <ul className={styles.passengerList}>
           {booking.passengers.map((p) => (
             <li
               key={p._id}
-              className="list-group-item d-flex justify-content-between align-items-center"
+              className={`${styles.passengerRow} ${passengersToDelete.includes(p._id) ? styles.markedForRemoval : ""}`}
             >
-              {p.name} — {p.age} yrs — {p.gender}
+              <span className={styles.passengerAvatar}>{p.name?.trim()?.charAt(0)?.toUpperCase() || "Y"}</span>
+              <span className={styles.passengerInfo}><strong>{p.name}</strong><small>{p.age} years old · {p.gender}</small></span>
               <button
+                type="button"
                 className={`btn btn-sm ${
                   passengersToDelete.includes(p._id)
-                    ? "btn-secondary"
-                    : "btn-danger"
+                    ? styles.undoButton
+                    : styles.removeButton
                 }`}
                 onClick={() => toggleDelete(p._id)}
               >
-                {passengersToDelete.includes(p._id) ? "Undo" : "Remove"}
+                {passengersToDelete.includes(p._id) ? <><FaUndo aria-hidden="true" /> Undo</> : <><FaTrash aria-hidden="true" /> Remove</>}
               </button>
             </li>
           ))}
-        </ul>
+          </ul>
 
-        <h5>New Passengers</h5>
-        {newPassengers.map((p, i) => (
-          <div key={i} className="row g-2 mb-2 align-items-end flex-wrap">
-            <div className="col-12 col-md-4">
+          <div className={styles.sectionHeading}>
+            <h3>Add passengers</h3>
+            <button className={styles.addButton} type="button" onClick={addNew}>
+              <FaPlus aria-hidden="true" /> Add passenger
+            </button>
+          </div>
+          {newPassengers.length === 0 && <p className={styles.emptyHint}>No new passengers to add. Use the button above to add someone.</p>}
+          {newPassengers.map((p, i) => (
+            <div key={i} className={styles.newPassengerRow}>
+            <div>
+              <label htmlFor={`new-passenger-name-${i}`}>Name</label>
               <input
+                id={`new-passenger-name-${i}`}
                 type="text"
                 className="form-control"
                 placeholder="Name"
@@ -76,17 +101,22 @@ const EditBookingModal = ({ booking, onClose, onUpdate }) => {
                 onChange={(e) => handleNewChange(i, "name", e.target.value)}
               />
             </div>
-            <div className="col-6 col-md-3">
+            <div>
+              <label htmlFor={`new-passenger-age-${i}`}>Age</label>
               <input
+                id={`new-passenger-age-${i}`}
                 type="number"
+                min="1"
                 className="form-control"
                 placeholder="Age"
                 value={p.age}
                 onChange={(e) => handleNewChange(i, "age", e.target.value)}
               />
             </div>
-            <div className="col-6 col-md-3">
+            <div>
+              <label htmlFor={`new-passenger-gender-${i}`}>Gender</label>
               <select
+                id={`new-passenger-gender-${i}`}
                 className="form-select"
                 value={p.gender}
                 onChange={(e) => handleNewChange(i, "gender", e.target.value)}
@@ -96,30 +126,25 @@ const EditBookingModal = ({ booking, onClose, onUpdate }) => {
                 <option>Other</option>
               </select>
             </div>
-            <div className="col-12 col-md-2">
+            <div>
               <button
-                className="btn btn-sm btn-danger w-100"
+                className={styles.removeDraftButton}
+                type="button"
                 onClick={() => removeNew(i)}
+                aria-label={`Remove new passenger ${i + 1}`}
               >
-                Remove
+                <FaTimes aria-hidden="true" />
               </button>
             </div>
           </div>
         ))}
-
-        <button className="btn btn-success btn-sm" onClick={addNew}>
-          + Add Passenger
-        </button>
-
-        <div className="d-flex justify-content-end gap-2 mt-4">
-          <button className="btn btn-secondary" onClick={onClose}>
-            Cancel
-          </button>
-          <button className="btn btn-primary" onClick={handleSubmit}>
-            Update Booking
-          </button>
         </div>
-      </div>
+
+        <footer className={styles.modalFooter}>
+          <button className="btn btn-outline-secondary" type="button" onClick={onClose}>Keep booking</button>
+          <button className="btn btn-primary" type="button" onClick={handleSubmit}>Save changes</button>
+        </footer>
+      </section>
     </div>
   );
 };

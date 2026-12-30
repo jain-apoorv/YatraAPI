@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { createBooking } from "../store/slices/bookingSlice";
 import { fetchTourById } from "../store/slices/tourSlice";
+import { FaTimes } from "react-icons/fa";
+import { apiURL, authHeaders, requestJson } from "../store/apiRequest";
 import styles from "./BookingSidebar.module.css";
 
 const BookingSidebar = ({ tour, onClose }) => {
@@ -16,12 +19,56 @@ const BookingSidebar = ({ tour, onClose }) => {
   });
   const [showSummary, setShowSummary] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [passengerError, setPassengerError] = useState("");
+  const [bookingError, setBookingError] = useState("");
+  const [bookingSuccess, setBookingSuccess] = useState(null);
+  const [existingBooking, setExistingBooking] = useState(null);
+  const [checkingExisting, setCheckingExisting] = useState(false);
+  const [existingBookingError, setExistingBookingError] = useState("");
+  const dateCheckId = useRef(0);
+
+  const handleStartDateChange = async (value) => {
+    setStartDate(value);
+    setExistingBooking(null);
+    setPassengers([]);
+    setExistingBookingError("");
+    const currentCheck = ++dateCheckId.current;
+    if (!value) {
+      setCheckingExisting(false);
+      return;
+    }
+
+    setCheckingExisting(true);
+    try {
+      const response = await requestJson(`${apiURL}/bookings`, {
+        headers: authHeaders(false),
+      });
+      if (currentCheck !== dateCheckId.current) return;
+      const pickedDate = new Date(value).toISOString();
+      const match = (response?.data?.bookings || []).find((booking) => {
+        const bookedTourId = booking.tour?._id || booking.tour;
+        return bookedTourId === tour._id && new Date(booking.startDate).toISOString() === pickedDate;
+      });
+      if (match) {
+        setExistingBooking(match);
+        setPassengers(match.passengers || []);
+      }
+    } catch (error) {
+      if (currentCheck === dateCheckId.current) {
+        setExistingBookingError(`Could not check your existing bookings: ${error.message}`);
+      }
+    } finally {
+      if (currentCheck === dateCheckId.current) setCheckingExisting(false);
+    }
+  };
 
   const handleAddPassenger = () => {
     const { name, age, gender } = passengerInput;
     if (!name.trim() || !age || !gender) {
-      return alert("Please fill all passenger fields.");
+      setPassengerError("Please add a name, age, and gender before adding this passenger.");
+      return;
     }
+    setPassengerError("");
     setPassengers((prev) => [...prev, { ...passengerInput }]);
     setPassengerInput({ name: "", age: "", gender: "" });
   };
@@ -32,23 +79,21 @@ const BookingSidebar = ({ tour, onClose }) => {
 
   const handleConfirmBooking = async () => {
     setLoading(true);
+    setBookingError("");
     try {
-      await dispatch(
+      const booking = await dispatch(
         createBooking({
           tourId: tour._id,
           startDate,
           passengers,
         })
       ).unwrap();
-
-      alert("Booking successful!");
-      onClose();
+      setBookingSuccess(booking);
     } catch (err) {
-      alert(err || "Booking failed. Please try again.");
+      setBookingError(err || "Booking failed. Please try again.");
       dispatch(fetchTourById(tour._id));
     } finally {
       setLoading(false);
-      setShowSummary(false);
     }
   };
 
@@ -57,16 +102,18 @@ const BookingSidebar = ({ tour, onClose }) => {
   return (
     <>
       <div className={styles.overlay}>
-        <div className={`bg-white shadow ${styles.sidebar}`}>
+        <div className={`${styles.sidebar} shadow`}>
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h4 className="m-0">Book “{tour.name}”</h4>
             <button
               type="button"
-              className="btn-close"
+              className={styles.closeButton}
               aria-label="Close"
               onClick={onClose}
               disabled={loading}
-            />
+            >
+              <FaTimes aria-hidden="true" />
+            </button>
           </div>
 
           {/* Start Date */}
@@ -74,7 +121,7 @@ const BookingSidebar = ({ tour, onClose }) => {
           <select
             className="form-select"
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={(e) => handleStartDateChange(e.target.value)}
             disabled={loading}
           >
             <option value="">Select a date…</option>
@@ -86,8 +133,21 @@ const BookingSidebar = ({ tour, onClose }) => {
             ))}
           </select>
 
+          {checkingExisting && <p className={styles.bookingLookup} role="status">Checking your bookings for this date…</p>}
+          {existingBookingError && <div className={styles.inlineError} role="alert">{existingBookingError}</div>}
+          {existingBooking && (
+            <div className={styles.existingBookingNotice} role="status">
+              <span className={styles.bookingCheck} aria-hidden="true">✓</span>
+              <div className={styles.existingBookingText}>
+                <strong>Already booked</strong>
+                <span>{passengers.length} {passengers.length === 1 ? "traveler" : "travelers"} · ${Number(existingBooking.price || 0).toLocaleString()}</span>
+              </div>
+              <Link to={`/bookings/${existingBooking._id}`} className={styles.manageBookingLink}>Manage</Link>
+            </div>
+          )}
+
           {/* Existing Passengers */}
-          <h5>Passengers</h5>
+          <h5>{existingBooking ? "Travelers on this booking" : "Passengers"}</h5>
           <div className={styles["passenger-list"]}>
             {passengers.length === 0 && (
               <p className="text-muted">No passengers added yet.</p>
@@ -97,22 +157,23 @@ const BookingSidebar = ({ tour, onClose }) => {
                 key={i}
                 className="d-flex justify-content-between align-items-center mb-2"
               >
-                <span>
-                  {p.name} ({p.age}, {p.gender})
+                <span className={styles.passengerSummary}>
+                  <span className={styles.passengerInitial}>{p.name?.trim()?.charAt(0)?.toUpperCase() || "Y"}</span>
+                  <span><strong>{p.name}</strong><small>{p.age} years old · {p.gender}</small></span>
                 </span>
-                <button
+                {!existingBooking && <button
                   className="btn btn-sm btn-outline-danger"
                   onClick={() => handleRemovePassenger(i)}
                   disabled={loading}
                 >
                   Remove
-                </button>
+                </button>}
               </div>
             ))}
           </div>
 
           {/* Add Passenger */}
-          <div className={styles["add-passenger"]}>
+          {!existingBooking && <div className={styles["add-passenger"]}>
             <h5>Add Passenger</h5>
             <div className="row g-2">
               <div className="col-12 col-md-6">
@@ -127,6 +188,7 @@ const BookingSidebar = ({ tour, onClose }) => {
                   disabled={loading}
                 />
               </div>
+              {passengerError && <p className={styles.inlineError} role="alert">{passengerError}</p>}
               <div className="col-6 col-md-3">
                 <input
                   type="number"
@@ -165,22 +227,22 @@ const BookingSidebar = ({ tour, onClose }) => {
                 </button>
               </div>
             </div>
-          </div>
+          </div>}
 
-          <div className="d-flex justify-content-between align-items-center mt-3">
+          {!existingBooking && <div className="d-flex justify-content-between align-items-center mt-3">
             <strong>Estimated Total:</strong>
             <span>${estimatedTotal.toLocaleString()}</span>
-          </div>
+          </div>}
 
           {/* Book Now */}
-          <button
+          {!existingBooking && <button
             type="button"
             className="btn btn-primary w-100"
             onClick={() => setShowSummary(true)}
-            disabled={!startDate || passengers.length === 0 || loading}
+            disabled={!startDate || passengers.length === 0 || loading || checkingExisting || Boolean(existingBooking)}
           >
-            {loading ? "Processing…" : "Book Now"}
-          </button>
+            {checkingExisting ? "Checking…" : loading ? "Processing…" : "Review booking"}
+          </button>}
         </div>
       </div>
 
@@ -188,7 +250,27 @@ const BookingSidebar = ({ tour, onClose }) => {
       {showSummary && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h5>Booking Summary</h5>
+            {bookingSuccess ? (
+              <div className={styles.successState}>
+                <span className={styles.successIcon} aria-hidden="true">✓</span>
+                <span className={styles.successEyebrow}>You’re all set</span>
+                <h2>Booking confirmed</h2>
+                <p>Your place on <strong>{tour.name}</strong> is booked for {new Date(startDate).toDateString()}.</p>
+                <div className={styles.successActions}>
+                  <Link className="btn btn-primary" to={`/bookings/${bookingSuccess._id}`}>View booking</Link>
+                  <button className="btn btn-outline-secondary" onClick={onClose}>Done</button>
+                </div>
+              </div>
+            ) : (
+            <>
+            <span className={styles.summaryEyebrow}>One last check</span>
+            <h2>Review your booking</h2>
+            {bookingError && (
+              <div className={styles.inlineError} role="alert">
+                <p>{bookingError}</p>
+                {bookingError.includes("My Bookings") && <Link to="/bookings">Open My Bookings</Link>}
+              </div>
+            )}
             <p>
               <strong>Date:</strong> {new Date(startDate).toDateString()}
             </p>
@@ -211,16 +293,18 @@ const BookingSidebar = ({ tour, onClose }) => {
                 onClick={() => setShowSummary(false)}
                 disabled={loading}
               >
-                Cancel
+                Back to passengers
               </button>
               <button
                 className="btn btn-primary"
                 onClick={handleConfirmBooking}
                 disabled={loading}
               >
-                {loading ? "Confirming…" : "Confirm Booking"}
+                {loading ? "Confirming…" : "Confirm booking"}
               </button>
             </div>
+            </>
+            )}
           </div>
         </div>
       )}
